@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Letterheads mockup">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#F7F8FA"/>
+    <stop offset="100%" stop-color="#E9EDF3"/>
+  </linearGradient>
+  <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#5A7A8A" stop-opacity="0.35"/>
+    <stop offset="100%" stop-color="#5A7A8A" stop-opacity="0.05"/>
+  </linearGradient>
+</defs>
+<rect width="1200" height="900" fill="url(#bg)"/>
+<circle cx="980" cy="140" r="220" fill="url(#acc)"/>
+<circle cx="180" cy="760" r="260" fill="url(#acc)"/>
+<rect x="70" y="70" width="1060" height="760" rx="28" fill="none" stroke="#14213D" stroke-opacity="0.06" stroke-width="2"/>
+<g transform="translate(280,210)">
+<rect x="40" y="80" width="260" height="260" rx="16" fill="#fff" stroke="#14213D" stroke-width="10"/>
+<rect x="80" y="0" width="260" height="260" rx="16" fill="#5A7A8A" opacity="0.18" stroke="#14213D" stroke-width="10"/>
+<rect x="340" y="40" width="260" height="300" rx="16" fill="#fff" stroke="#14213D" stroke-width="10"/>
+<rect x="370" y="80" width="120" height="90" rx="10" fill="#5A7A8A" opacity="0.25"/>
+<rect x="370" y="200" width="180" height="16" rx="8" fill="#14213D" opacity="0.15"/>
+<rect x="370" y="230" width="150" height="16" rx="8" fill="#14213D" opacity="0.1"/>
+</g>
+<text x="600" y="760" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#14213D" text-anchor="middle">Letterheads</text>
+<text x="600" y="802" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#5B6472" text-anchor="middle">Bhargavi Graphics - Custom Printing &amp; Packaging</text>
+</svg>

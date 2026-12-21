@@ -1,0 +1,30 @@
+{
+  "name": "bhargavi-graphics-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bhargavi Graphics AI Business Growth Ecosystem — ChatGPT/MCP discoverability, SEO, and enquiry attribution",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "build:mcp": "npm --prefix mcp-server run build",
+    "test:enquiry": "tsx scripts/test-enquiry.ts",
+    "test:mcp": "node scripts/test-mcp.mjs",
+    "test:http": "node scripts/test-http.mjs",
+    "test": "npm run test:enquiry && npm run build:mcp && npm run test:mcp"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.5.0"
+  }
+}

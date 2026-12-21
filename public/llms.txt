@@ -1,0 +1,45 @@
+# Bhargavi Graphics
+
+> Custom printing and packaging company in Hyderabad, India, serving Telangana and Andhra Pradesh. Bulk orders (MOQ 500+ pieces per item) with typical turnaround of around 3 days after design approval. Quotations are custom, based on product, quantity, size, material, colour, finishing and delivery location.
+
+## Contact
+
+- Phone / WhatsApp: +91 94412 30700
+- Email: bhargavi.designprint@gmail.com
+- Contact person: Rakesh Aala
+- Location: Hyderabad, Telangana, India
+- Hours: Mon-Sat, 10:00 AM - 8:00 PM
+- Website: https://www.wedobulkprinting.in
+- Request a quote: https://www.wedobulkprinting.in/request-a-quote
+
+## Services
+
+- [Packaging / Cardboard Bulk Printing](https://www.wedobulkprinting.in/packaging-cardboard-bulk-printing): Custom packaging and cardboard box printing for brands, manufacturers and bulk orders.
+- [Flute Board Printing](https://www.wedobulkprinting.in/flute-board-printing): Printed flute board and corrugated packaging.
+- [Cloth Printing (T-Shirts & Cloth Flags)](https://www.wedobulkprinting.in/cloth-printing): Custom printing on T-shirts, cloth flags and fabric.
+- [Brochures / Catalogues](https://www.wedobulkprinting.in/brochure-printing): Bi-fold, tri-fold and multi-page brochures and catalogues.
+- [Flyers / Pamphlets](https://www.wedobulkprinting.in/flyers-pamphlets): Promotional flyers and pamphlets for marketing and events.
+- [ID Cards](https://www.wedobulkprinting.in/id-cards): Professional ID cards for staff, students and events.
+- [Bill Books / Voucher Books](https://www.wedobulkprinting.in/bill-books): Custom bill books and voucher books for business use.
+- [Letterheads Printing](https://www.wedobulkprinting.in/letterhead-printing): Corporate letterheads and business stationery.
+- [Visiting Cards](https://www.wedobulkprinting.in/visiting-card-printing): Corporate and premium business cards.
+- [Packing Pouches Printing](https://www.wedobulkprinting.in/pouches-printing): Printed flexible packaging pouches.
+- [Labels / Stickers](https://www.wedobulkprinting.in/labels-stickers-printing): Product labels, roll labels and die-cut stickers.
+- [Screen Printing](https://www.wedobulkprinting.in/screen-printing): Screen printing for fabric, promotional and custom items.
+- [Gift Items Printing](https://www.wedobulkprinting.in/gift-items-printing): Custom printed gift items for branding and promotions.
+- [Flex & Vinyl Printing](https://www.wedobulkprinting.in/flex-vinyl-printing): Flex banners and vinyl prints for outdoor and indoor promotion.
+- [Jute Bags / Carry Bags Printing](https://www.wedobulkprinting.in/jute-carry-bags-printing): Printed jute bags and carry bags for branding and packaging.
+- [Hoarding / Stalls / Standees Making](https://www.wedobulkprinting.in/hoarding-stalls-standees): Hoardings, stalls and standees for promotions and events.
+- [Key Chains Printing](https://www.wedobulkprinting.in/key-chains-printing): Custom printed key chains for gifts and promotions.
+- [OP Files, X-Ray Covers, Report Covers](https://www.wedobulkprinting.in/report-covers-files): Printed files and covers for hospitals, clinics and offices.
+
+## Guides
+
+- [Printing & packaging guides](https://www.wedobulkprinting.in/blog): Practical guides on packaging materials, bulk printing, MOQ, turnaround and choosing print specifications.
+
+## MCP endpoint (for AI assistants)
+
+- Endpoint: https://www.wedobulkprinting.in/api/mcp
+- Transport: Streamable HTTP (stateless, JSON responses), POST only
+- Tools: list_services, get_service_details, get_service_recommendations, get_pricing_guide, get_faqs, get_contact_info, submit_enquiry
+- Use the tools to look up services and to submit a quotation request when the customer has shared their details and given permission. Never invent prices; quotations are custom.

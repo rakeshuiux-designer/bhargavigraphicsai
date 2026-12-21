@@ -1,0 +1,22 @@
+{
+  "name": "bhargavi-graphics-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Bhargavi Graphics - AI discoverability of printing & packaging services",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/stdio.ts",
+    "build": "tsc",
+    "start": "node dist/stdio.js",
+    "start:http": "node dist/http.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.8.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}
