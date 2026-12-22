@@ -15,10 +15,9 @@ type Attribution = {
 };
 
 export default function QuoteForm({ product, attribution }: { product?: string; attribution?: Attribution }) {
-  const [st, setSt] = useState<"idle" | "loading" | "ok" | "err">("idle");
+  const [st, setSt] = useState<"idle" | "loading" | "ok" | "warn" | "err">("idle");
   const [msg, setMsg] = useState("");
 
-  // Capture attribution data from URL on mount (fallback when not passed from server)
   useEffect(() => {
     if (attribution) return;
     const params = new URLSearchParams(window.location.search);
@@ -76,7 +75,6 @@ export default function QuoteForm({ product, attribution }: { product?: string; 
     const f = fd.get("file") as File;
     if (f && f.size > 5 * 1024 * 1024) { setSt("err"); setMsg("File must be under 5 MB."); return; }
     if (!product && !fd.getAll("products").length) { setSt("err"); setMsg("Please select at least one product."); return; }
-    // Append attribution fields
     const attr = getAttribution();
     fd.append("utm_source", attr.utm_source ?? "");
     fd.append("utm_medium", attr.utm_medium ?? "");
@@ -91,9 +89,19 @@ export default function QuoteForm({ product, attribution }: { product?: string; 
       const r = await fetch("/api/quote", { method: "POST", body: fd });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Failed");
-      setSt("ok");
+      const emailSent = j.notifications?.email === "sent";
+      const whatsappSent = j.notifications?.whatsapp === "sent";
+      if (emailSent && whatsappSent) {
+        setSt("ok");
+      } else {
+        const missing = [
+          !emailSent ? "email" : "",
+          !whatsappSent ? "WhatsApp" : "",
+        ].filter(Boolean).join(" and ");
+        setMsg("Your enquiry is saved, but the automatic " + missing + " alert to Bhargavi Graphics is not active yet. Please contact us directly by WhatsApp or phone so your request is not missed.");
+        setSt("warn");
+      }
     } catch (x: any) {
-      // Fallback: if backend is not configured, open WhatsApp with the enquiry details
       const msgText = x?.message || "";
       const name = String(fd.get("name") || "");
       const mobile = String(fd.get("mobile") || "");
@@ -106,20 +114,20 @@ export default function QuoteForm({ product, attribution }: { product?: string; 
       const location = String(fd.get("location") || "");
       const notes = String(fd.get("notes") || "");
       const lines = [
-        `Hello ${SITE.name}, I would like a quotation.`,
-        name ? `Name: ${name}` : "",
-        mobile ? `Mobile: ${mobile}` : "",
-        items ? `Product(s): ${items}` : "",
-        qty ? `Quantity: ${qty}` : "",
-        size ? `Size/Dimensions: ${size}` : "",
-        material ? `Material: ${material}` : "",
-        colour ? `Colour: ${colour}` : "",
-        finishing ? `Finishing: ${finishing}` : "",
-        location ? `Delivery location: ${location}` : "",
-        notes ? `Notes: ${notes}` : "",
+        "Hello " + SITE.name + ", I would like a quotation.",
+        name ? "Name: " + name : "",
+        mobile ? "Mobile: " + mobile : "",
+        items ? "Product(s): " + items : "",
+        qty ? "Quantity: " + qty : "",
+        size ? "Size/Dimensions: " + size : "",
+        material ? "Material: " + material : "",
+        colour ? "Colour: " + colour : "",
+        finishing ? "Finishing: " + finishing : "",
+        location ? "Delivery location: " + location : "",
+        notes ? "Notes: " + notes : "",
       ].filter(Boolean).join("\n");
       const wa = (SITE.whatsapp || "").replace(/[^0-9]/g, "");
-      const waUrl = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(lines)}` : "";
+      const waUrl = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(lines) : "";
       if (/not configured/i.test(msgText) && waUrl) {
         window.open(waUrl, "_blank");
         setSt("err");
@@ -135,8 +143,18 @@ export default function QuoteForm({ product, attribution }: { product?: string; 
     return (
       <div className="card success-card">
         <h3>Thank you! Your quotation request has been received.</h3>
-        <p>Our team will review your requirements and contact you shortly (usually within business hours).</p>
-        <p className="muted">Need a faster response? <a href={waLink(product)} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a> or call <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>.</p>
+        <p>Your enquiry has been saved and alerts were sent to our team by email and WhatsApp.</p>
+        <p className="muted">Need a faster response? <a href={waLink(product)} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a> or call <a href={"tel:" + SITE.phone}>{SITE.phoneDisplay}</a>.</p>
+      </div>
+    );
+  }
+
+  if (st === "warn") {
+    return (
+      <div className="card" role="alert">
+        <h3>Your request is saved, but our team alert is not fully active yet.</h3>
+        <p>{msg}</p>
+        <p><a href={waLink(product)} target="_blank" rel="noopener noreferrer">Send your details on WhatsApp</a> or call <a href={"tel:" + SITE.phone}>{SITE.phoneDisplay}</a>.</p>
       </div>
     );
   }
