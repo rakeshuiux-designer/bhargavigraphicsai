@@ -107,6 +107,7 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
     const upload = await fetch(`${SU}/storage/v1/object/quotes/${path}`, {
       method: "POST",
       headers: {
+        apikey: SK,
         Authorization: `Bearer ${SK}`,
         "Content-Type": file.type || "application/octet-stream",
       },
