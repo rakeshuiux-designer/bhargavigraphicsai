@@ -1,27 +1,68 @@
 /**
  * Shared enquiry pipeline for Bhargavi Graphics.
  *
- * Used by:
- *  - app/api/quote/route.ts (website quote form)
- *  - lib/mcp.ts (MCP `submit_enquiry` tool for ChatGPT/other AI clients)
- *
- * Security notes:
- *  - The Supabase service-role key is read only on the server and never returned.
- *  - All fields are length-limited and validated before use.
- *  - The honeypot field `website` silently accepts bots without storing anything.
+ * Saves every valid enquiry in Supabase, then sends owner alerts by email
+ * (Resend) and WhatsApp (Meta Cloud API). Notification failures never delete
+ * or roll back a saved lead; their statuses are returned to the quote form.
  */
 
-export type EnquirySuccess = { ok: true; lead_quality: string };
+export type EnquirySuccess = {
+  ok: true;
+  lead_quality: string;
+  notifications?: { email: "sent" | "not_configured" | "failed"; whatsapp: "sent" | "not_configured" | "failed" };
+};
 export type EnquiryFailure = { ok: false; error: string; status: number };
 export type EnquiryResult = EnquirySuccess | EnquiryFailure;
+
+type QuoteRow = {
+  name: string;
+  company: string;
+  mobile: string;
+  whatsapp: string;
+  email: string;
+  products: string;
+  quantity: string;
+  size: string;
+  material: string;
+  colour: string;
+  finishing: string;
+  location: string;
+  notes: string;
+  file_path: string;
+  status: string;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  utm_term: string | null;
+  utm_content: string | null;
+  referrer: string | null;
+  landing_page: string | null;
+  channel: string;
+  lead_quality: string;
+  conversion_status: string;
+};
 
 const MAX_FIELD = 2000;
 const MAX_PRODUCTS = 20;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = ["pdf", "jpg", "jpeg", "png", "ai", "cdr"];
+const OWNER_EMAIL = "bhargavi.designprint@gmail.com";
+const OWNER_WHATSAPP = "919441230700";
+
+type DeliveryStatus = "sent" | "not_configured" | "failed";
 
 function fail(error: string, status = 400): EnquiryFailure {
   return { ok: false, error, status };
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[c] || c);
 }
 
 /** Accept common Indian formats (+91 94412 30700, 094412 30700, 9441230700) as 10 digits. */
@@ -38,10 +79,127 @@ function normalizeChannel(raw: string): string {
   return /^[a-z0-9_-]{1,32}$/.test(value) ? value : "direct";
 }
 
+async function sendOwnerEmail(row: QuoteRow): Promise<DeliveryStatus> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  const to = process.env.NOTIFY_EMAIL || OWNER_EMAIL;
+  if (!apiKey || !from) return "not_configured";
+
+  const fields: Array<[string, string]> = [
+    ["Customer", row.name],
+    ["Company", row.company || "Not provided"],
+    ["Mobile", row.mobile],
+    ["WhatsApp", row.whatsapp || "Same as mobile / not provided"],
+    ["Email", row.email],
+    ["Product(s)", row.products],
+    ["Quantity", row.quantity],
+    ["Size", row.size || "Not provided"],
+    ["Material", row.material || "Not provided"],
+    ["Colour", row.colour || "Not provided"],
+    ["Finishing", row.finishing || "Not provided"],
+    ["Delivery location", row.location],
+    ["Notes", row.notes || "Not provided"],
+    ["Reference file", row.file_path ? "Uploaded to the private quote storage" : "No file attached"],
+    ["Lead quality", row.lead_quality],
+    ["Source", row.channel],
+  ];
+
+  const htmlRows = fields.map(([label, value]) =>
+    "<tr><th style=\"text-align:left;padding:8px;border:1px solid #ddd\">" +
+    escapeHtml(label) +
+    "</th><td style=\"padding:8px;border:1px solid #ddd\">" +
+    escapeHtml(value) +
+    "</td></tr>"
+  ).join("");
+
+  const textBody = fields.map(([label, value]) => label + ": " + value).join("\n");
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to,
+        reply_to: row.email,
+        subject: "New Bhargavi Graphics quote request: " + row.products,
+        html: "<h2>New quote request</h2><table style=\"border-collapse:collapse\">" + htmlRows + "</table>",
+        text: "New quote request for Bhargavi Graphics\n\n" + textBody,
+      }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      console.error("[quote-notification] Email provider returned HTTP", response.status);
+      return "failed";
+    }
+    return "sent";
+  } catch {
+    console.error("[quote-notification] Email delivery request failed.");
+    return "failed";
+  }
+}
+
+async function sendOwnerWhatsApp(row: QuoteRow): Promise<DeliveryStatus> {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN;
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const to = (process.env.WHATSAPP_NOTIFY_TO || OWNER_WHATSAPP).replace(/\D/g, "");
+  const templateName = process.env.WHATSAPP_TEMPLATE_NAME || "new_quote_alert";
+  const language = process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en_US";
+  const apiVersion = process.env.WHATSAPP_API_VERSION || "v27.0";
+  if (!token || !phoneNumberId) return "not_configured";
+
+  const parameters = [
+    row.name,
+    row.company || "Not provided",
+    row.mobile,
+    row.email,
+    row.products,
+    row.quantity,
+    row.location,
+    row.notes || "Not provided",
+  ].map((value) => ({ type: "text", text: String(value).slice(0, 500) }));
+
+  try {
+    const response = await fetch(
+      "https://graph.facebook.com/" + apiVersion + "/" + phoneNumberId + "/messages",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to,
+          type: "template",
+          template: {
+            name: templateName,
+            language: { code: language },
+            components: [{ type: "body", parameters }],
+          },
+        }),
+        cache: "no-store",
+      },
+    );
+    if (!response.ok) {
+      console.error("[quote-notification] WhatsApp provider returned HTTP", response.status);
+      return "failed";
+    }
+    return "sent";
+  } catch {
+    console.error("[quote-notification] WhatsApp delivery request failed.");
+    return "failed";
+  }
+}
+
 export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
   const g = (k: string) => String(fd.get(k) || "").trim().slice(0, MAX_FIELD);
 
-  // Honeypot: silently accept bots, store nothing.
+  // Honeypot: silently accept bots without storing or notifying.
   if (g("website")) return { ok: true, lead_quality: "spam" };
 
   const products = fd
@@ -73,7 +231,6 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
     return fail("Server is not configured yet.", 500);
   }
 
-  // --- Attribution ---
   const utmSource = g("utm_source").slice(0, 200);
   const utmMedium = g("utm_medium").slice(0, 200);
   const utmCampaign = g("utm_campaign").slice(0, 200);
@@ -83,7 +240,6 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
   const landingPage = g("landing_page").slice(0, 500);
   const channel = normalizeChannel(g("channel"));
 
-  // --- Lead quality scoring (prioritises bulk-printing enquiries) ---
   const file = fd.get("file");
   let score = 0;
   const qty = parseInt(quantity.replace(/\D/g, "") || "0", 10);
@@ -97,18 +253,17 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
   if (utmSource) score += 5;
   const leadQuality = score >= 70 ? "high" : score >= 40 ? "medium" : "low";
 
-  // --- Optional file upload to Supabase Storage (private bucket `quotes`) ---
   let filePath = "";
   if (file instanceof File && file.size > 0) {
     if (file.size > MAX_FILE_BYTES) return fail("File too large (max 5 MB).");
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     if (!ALLOWED_EXTENSIONS.includes(ext)) return fail("Unsupported file type.");
-    const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
-    const upload = await fetch(`${SU}/storage/v1/object/quotes/${path}`, {
+    const path = Date.now() + "-" + crypto.randomUUID() + "." + ext;
+    const upload = await fetch(SU + "/storage/v1/object/quotes/" + path, {
       method: "POST",
       headers: {
         apikey: SK,
-        Authorization: `Bearer ${SK}`,
+        Authorization: "Bearer " + SK,
         "Content-Type": file.type || "application/octet-stream",
       },
       body: Buffer.from(await file.arrayBuffer()),
@@ -117,7 +272,7 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
     filePath = path;
   }
 
-  const row = {
+  const row: QuoteRow = {
     name: name.slice(0, 120),
     company: g("company").slice(0, 200),
     mobile,
@@ -145,11 +300,11 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
     conversion_status: "new",
   };
 
-  const db = await fetch(`${SU}/rest/v1/enquiries`, {
+  const db = await fetch(SU + "/rest/v1/enquiries", {
     method: "POST",
     headers: {
       apikey: SK,
-      Authorization: `Bearer ${SK}`,
+      Authorization: "Bearer " + SK,
       "Content-Type": "application/json",
       Prefer: "return=minimal",
     },
@@ -157,27 +312,15 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
   });
   if (!db.ok) return fail("Could not save your enquiry. Please try WhatsApp.", 500);
 
-  // --- Optional email notification (never blocks the customer) ---
-  if (process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL) {
-    const esc = (s: string) =>
-      s.replace(/[<&>]/g, (c) => ({ "<": "&lt;", "&": "&amp;", ">": "&gt;" }[c]!));
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Website <onboarding@resend.dev>",
-        to: process.env.NOTIFY_EMAIL,
-        reply_to: row.email,
-        subject: `New quote request: ${row.products} (${leadQuality} lead)`,
-        html: Object.entries(row)
-          .map(([k, v]) => `<p><b>${esc(k)}:</b> ${esc(String(v))}</p>`)
-          .join(""),
-      }),
-    }).catch(() => {});
-  }
+  // Save first, then independently alert the owner via both channels.
+  const [emailStatus, whatsappStatus] = await Promise.all([
+    sendOwnerEmail(row),
+    sendOwnerWhatsApp(row),
+  ]);
 
-  return { ok: true, lead_quality: leadQuality };
+  return {
+    ok: true,
+    lead_quality: leadQuality,
+    notifications: { email: emailStatus, whatsapp: whatsappStatus },
+  };
 }
