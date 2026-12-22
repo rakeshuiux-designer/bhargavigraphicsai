@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 /**
  * Shared enquiry pipeline for Bhargavi Graphics.
  *
@@ -80,10 +81,21 @@ function normalizeChannel(raw: string): string {
 }
 
 async function sendOwnerEmail(row: QuoteRow): Promise<DeliveryStatus> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
+  // Gmail SMTP keeps delivery inside the owner's existing mailbox; no paid
+  // transactional-email provider is required. The password is stored only
+  // as a Sensitive Vercel environment variable and never exposed to the client.
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  const smtpHost = process.env.SMTP_HOST || "smtp.gmail.com";
+  const smtpPort = Number(process.env.SMTP_PORT || "465");
+  const smtpSecure = process.env.SMTP_SECURE
+    ? process.env.SMTP_SECURE.toLowerCase() === "true"
+    : smtpPort === 465;
   const to = process.env.NOTIFY_EMAIL || OWNER_EMAIL;
-  if (!apiKey || !from) return "not_configured";
+  const from = process.env.SMTP_FROM_EMAIL || smtpUser;
+
+  if (!smtpUser || !smtpPass || !from) return "not_configured";
+  if (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535) return "failed";
 
   const fields: Array<[string, string]> = [
     ["Customer", row.name],
@@ -99,7 +111,7 @@ async function sendOwnerEmail(row: QuoteRow): Promise<DeliveryStatus> {
     ["Finishing", row.finishing || "Not provided"],
     ["Delivery location", row.location],
     ["Notes", row.notes || "Not provided"],
-    ["Reference file", row.file_path ? "Uploaded to the private quote storage" : "No file attached"],
+    ["Reference file", row.file_path ? "Uploaded to private quote storage (path: " + row.file_path + ")" : "No file attached"],
     ["Lead quality", row.lead_quality],
     ["Source", row.channel],
   ];
@@ -111,34 +123,34 @@ async function sendOwnerEmail(row: QuoteRow): Promise<DeliveryStatus> {
     escapeHtml(value) +
     "</td></tr>"
   ).join("");
-
   const textBody = fields.map(([label, value]) => label + ": " + value).join("\n");
 
+  const transporter = nodemailer.createTransport({
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpSecure,
+    auth: { user: smtpUser, pass: smtpPass },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  });
+
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to,
-        reply_to: row.email,
-        subject: "New Bhargavi Graphics quote request: " + row.products,
-        html: "<h2>New quote request</h2><table style=\"border-collapse:collapse\">" + htmlRows + "</table>",
-        text: "New quote request for Bhargavi Graphics\n\n" + textBody,
-      }),
-      cache: "no-store",
+    const result = await transporter.sendMail({
+      from,
+      to,
+      replyTo: row.email,
+      subject: "New Bhargavi Graphics quote request: " + row.products,
+      text: "New quote request for Bhargavi Graphics\n\n" + textBody,
+      html: "<h2>New quote request</h2><table style=\"border-collapse:collapse\">" + htmlRows + "</table>",
     });
-    if (!response.ok) {
-      console.error("[quote-notification] Email provider returned HTTP", response.status);
-      return "failed";
-    }
-    return "sent";
-  } catch {
-    console.error("[quote-notification] Email delivery request failed.");
+    return result.accepted.length > 0 ? "sent" : "failed";
+  } catch (error) {
+    // Do not log credentials, full message content, or SMTP server responses.
+    console.error("[quote-notification] Gmail SMTP delivery failed:", error instanceof Error ? error.name : "unknown");
     return "failed";
+  } finally {
+    transporter.close();
   }
 }
 
