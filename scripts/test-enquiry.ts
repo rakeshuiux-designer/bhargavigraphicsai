@@ -10,6 +10,8 @@ import assert from "node:assert/strict";
 type Recorded = { method: string; url: string; body: Buffer; headers: IncomingMessage["headers"] };
 
 const recorded: Recorded[] = [];
+const resendCalls: { url: string; init?: RequestInit }[] = [];
+let resendMode: "ok" | "network-error" = "ok";
 let failDb = false;
 let lastRow: Record<string, unknown> | null = null;
 
@@ -74,6 +76,8 @@ function makeForm(
 
 function reset() {
   recorded.length = 0;
+  resendCalls.length = 0;
+  resendMode = "ok";
   lastRow = null;
   failDb = false;
 }
@@ -92,6 +96,24 @@ async function main() {
   process.env.SUPABASE_URL = `http://127.0.0.1:${port}`;
   process.env.SUPABASE_SERVICE_KEY = "test-service-key";
   delete process.env.RESEND_API_KEY;
+  delete process.env.NOTIFY_EMAIL;
+  delete process.env.RESEND_FROM_EMAIL;
+
+  // Intercept only the Resend endpoint so notification requests are asserted
+  // without making any real network call or sending email.
+  const realFetch = globalThis.fetch.bind(globalThis);
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url === "https://api.resend.com/emails") {
+      resendCalls.push({ url, init });
+      if (resendMode === "network-error") throw new Error("simulated network failure");
+      return new Response(JSON.stringify({ id: "email_test_123" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
 
   const { processEnquiry, normalizeMobile } = await import("../lib/enquiry");
 
@@ -251,6 +273,49 @@ async function main() {
     if (!result.ok) {
       assert.equal(result.status, 500);
       assert.match(result.error, /WhatsApp/);
+    }
+  });
+
+  await test("notification email request is built correctly when Resend is configured", async () => {
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.NOTIFY_EMAIL = "owner@example.com";
+    process.env.RESEND_FROM_EMAIL = "Bhargavi Graphics <notify@example.com>";
+    try {
+      const result = await processEnquiry(makeForm(baseFields({ name: "Test <Buyer>" })));
+      assert.deepEqual(result, { ok: true, lead_quality: "medium" });
+      assert.equal(resendCalls.length, 1);
+      const call = resendCalls[0];
+      assert.equal(call.init?.method, "POST");
+      const headers = new Headers(call.init?.headers);
+      assert.equal(headers.get("authorization"), "Bearer re_test_key");
+      assert.equal(headers.get("content-type"), "application/json");
+      const payload = JSON.parse(String(call.init?.body)) as Record<string, string>;
+      assert.equal(payload.from, "Bhargavi Graphics <notify@example.com>");
+      assert.equal(payload.to, "owner@example.com");
+      assert.equal(payload.reply_to, "priya@example.com");
+      assert.match(payload.subject, /^New quote request: .* \(medium lead\)$/);
+      assert.ok(payload.html.includes("<p><b>name:</b> Test &lt;Buyer&gt;</p>"));
+      assert.ok(payload.html.includes("<p><b>email:</b> priya@example.com</p>"));
+    } finally {
+      delete process.env.RESEND_API_KEY;
+      delete process.env.NOTIFY_EMAIL;
+      delete process.env.RESEND_FROM_EMAIL;
+    }
+  });
+
+  await test("Resend network failure is swallowed and the customer enquiry still succeeds", async () => {
+    resendMode = "network-error";
+    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.NOTIFY_EMAIL = "owner@example.com";
+    try {
+      const result = await processEnquiry(makeForm(baseFields()));
+      assert.deepEqual(result, { ok: true, lead_quality: "medium" });
+      assert.equal(resendCalls.length, 1);
+      assert.ok(lastRow, "enquiry should still be stored before the notification fails");
+    } finally {
+      delete process.env.RESEND_API_KEY;
+      delete process.env.NOTIFY_EMAIL;
+      delete process.env.RESEND_FROM_EMAIL;
     }
   });
 

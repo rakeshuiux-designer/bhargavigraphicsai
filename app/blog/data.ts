@@ -19,7 +19,7 @@ const UPDATED = "2026-12-24";
 export const blogPosts: BlogPost[] = [
   {
     slug: "bulk-cardboard-box-printing-guide-hyderabad",
-    title: "Bulk Cardboard Box Printing in Hyderabad: A Complete Guide for Brands",
+    title: "Bulk Cardboard Box Printing in Hyderabad: Guide",
     summary:
       "Everything you need to know about bulk cardboard box printing in Hyderabad — order quantities, materials, finishes, and how to get a quotation for your packaging needs.",
     date: "2024-11-15",
@@ -66,7 +66,7 @@ Ready to get started? <a href="/request-a-quote">Request a quotation</a> or <a h
   },
   {
     slug: "offset-vs-digital-printing-which-is-right-for-bulk-orders",
-    title: "Offset vs Digital Printing: Which Is Right for Your Bulk Order?",
+    title: "Offset vs Digital Printing: Bulk Order Guide",
     summary:
       "Comparing offset and digital printing for bulk orders — cost, quality, turnaround, and when to choose each method for your printing needs in Hyderabad.",
     date: "2024-10-28",
@@ -106,7 +106,7 @@ ${PRODUCTION_PARTNER_NOTE} Bhargavi Graphics coordinates offset printing for bul
   },
   {
     slug: "brochure-catalogue-printing-for-business-hyderabad",
-    title: "Brochure & Catalogue Printing for Hyderabad Businesses",
+    title: "Brochure & Catalogue Printing in Hyderabad",
     summary:
       "Professional brochure and catalogue printing services in Hyderabad — bi-fold, tri-fold, multi-page options, paper choices, and bulk order guidance for corporate marketing.",
     date: "2024-10-10",
@@ -142,7 +142,7 @@ Not sure about your artwork? We can assist with graphic design and print-ready f
   },
   {
     slug: "flex-banner-vinyl-printing-outdoor-branding-hyderabad",
-    title: "Flex & Vinyl Printing for Outdoor Branding in Hyderabad",
+    title: "Flex & Vinyl Outdoor Printing in Hyderabad",
     summary:
       "Durable flex and vinyl printing for banners, shop signage, and outdoor branding in Hyderabad. Weather-resistant prints for events, promotions, and shop fronts.",
     date: "2024-09-20",
@@ -175,9 +175,9 @@ ${STATEMENTS.moq} ${STATEMENTS.pricing} <a href="/flex-vinyl-printing">View serv
   },
   {
     slug: "printing-moq-turnaround-hyderabad-bulk-orders",
-    title: "Printing MOQ and Turnaround Time in Hyderabad — What to Expect",
+    title: "Printing MOQ and Turnaround Time in Hyderabad",
     summary:
-      "Understanding minimum order quantities, pricing factors and timelines for bulk printing in Hyderabad. MOQ and timelines depend on the product and specifications and are confirmed in the quotation.",
+      "Minimum order quantity, pricing and timelines for bulk printing in Hyderabad depend on the product and specifications and are confirmed in the quotation.",
     date: "2024-09-05",
     updated: UPDATED,
     author: "Bhargavi Graphics Team",
@@ -215,7 +215,7 @@ ${STATEMENTS.pricing}
   },
   {
     slug: "label-sticker-printing-product-packaging-hyderabad",
-    title: "Product Labels & Stickers Printing for Hyderabad Brands",
+    title: "Product Labels & Stickers Printing in Hyderabad",
     summary:
       "Custom product labels, roll labels, and die-cut stickers printing in Hyderabad. Brand your packaging with professional labels in custom shapes, materials, and finishes.",
     date: "2024-08-22",

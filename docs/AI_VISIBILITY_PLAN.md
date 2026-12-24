@@ -26,6 +26,8 @@ node scripts/check-ai-readiness.mjs https://your-preview-url.vercel.app
 
 The script is read-only and checks robots rules, `llms.txt`, all sitemap URLs (HTTP 200), metadata, JSON-LD structure, portfolio images, static icons and the MCP handshake. It never submits an enquiry.
 
+For Search Console, Bing Webmaster Tools, Google Business Profile and Bing Places submission steps and official business details, see `docs/SEO_SUBMISSION_AND_PROFILES.md`.
+
 ## What still needs owner action (off-site authority)
 
 ChatGPT Search / AI answers rely heavily on third-party signals. On-site markup alone cannot guarantee a recommendation. Priority order, all free:
