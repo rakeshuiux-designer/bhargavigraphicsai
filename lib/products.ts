@@ -27,8 +27,6 @@ export type Product = {
   /** Confirmed per-service override only; otherwise the approved general statement is used. */
   turnaround?: string;
   bestFor?: string;
-  /** Optional shorter page title for metadata when the service name is too long. */
-  metaTitle?: string;
 };
 
 const P = (
@@ -40,7 +38,6 @@ const P = (
   uses: string[],
   bestFor?: string,
   galleryExtra: string[] = [],
-  metaTitle?: string,
 ): Product => {
   const image = `/products/${slug}-1.jpg`;
   return {
@@ -53,7 +50,6 @@ const P = (
     image,
     gallery: galleryExtra.length ? [image, ...galleryExtra] : [image],
     bestFor,
-    ...(metaTitle ? { metaTitle } : {}),
   };
 };
 
@@ -86,7 +82,6 @@ export const products: Product[] = [
     ["T-shirt printing", "Cloth flags", "Fabric banners", "Promotional cloth items"],
     "Corporate apparel, promotional T-shirts, event flags, fabric branding",
     ["/products/cloth-printing-2.svg", "/products/cloth-printing-3.svg"],
-    "T-Shirt & Cloth Flag Printing in Hyderabad",
   ),
   P(
     "brochure-printing",

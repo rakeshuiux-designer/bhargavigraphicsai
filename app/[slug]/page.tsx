@@ -21,11 +21,16 @@ export const dynamicParams = false;
 export const generateStaticParams = () => products.map((p) => ({ slug: p.slug }));
 type Props = { params: Promise<{ slug: string }> };
 
+/** Shorter metadata titles where `${p.name} in Hyderabad` would exceed 50 characters. */
+const SERVICE_META_TITLES: Record<string, string> = {
+  "cloth-printing": "T-Shirt & Cloth Flag Printing in Hyderabad",
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = products.find((x) => x.slug === slug);
   if (!p) return { title: "Page not found" };
-  const title = p.metaTitle || `${p.name} in Hyderabad`;
+  const title = SERVICE_META_TITLES[p.slug] || `${p.name} in Hyderabad`;
   const description = `${p.short} Printing arranged through production partners by ${SITE.name}, Hyderabad. Request a quotation.`;
   const ogImage = { url: "/og-default.jpg", width: 1200, height: 630, alt: `${p.name} — ${SITE.name}` };
   return {
