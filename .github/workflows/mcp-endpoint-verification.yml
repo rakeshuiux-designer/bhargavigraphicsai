@@ -1,0 +1,123 @@
+name: MCP endpoint verification
+
+on:
+  push:
+    branches:
+      - mcp-endpoint-verification
+
+permissions:
+  contents: read
+
+jobs:
+  verify-production-mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify production Streamable HTTP MCP endpoint
+        env:
+          MCP_URL: https://www.wedobulkprinting.in/api/mcp
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+
+          const url = process.env.MCP_URL;
+          const passed = [];
+          const noSession = (response, label) => {
+            assert.equal(response.headers.get("mcp-session-id"), null, label + " must not create an MCP session");
+          };
+
+          async function post(body, extraHeaders = {}) {
+            return fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream",
+                ...extraHeaders
+              },
+              body: typeof body === "string" ? body : JSON.stringify(body)
+            });
+          }
+
+          async function rpc(method, params = {}, id = 1) {
+            const response = await post({ jsonrpc: "2.0", id, method, params });
+            const data = await response.json();
+            return { response, data };
+          }
+
+          // 1. Initialization and 2. protocol-version negotiation.
+          for (const version of ["2025-06-18", "2025-03-26"]) {
+            const { response, data } = await rpc("initialize", {
+              protocolVersion: version,
+              capabilities: {},
+              clientInfo: { name: "bhargavi-production-smoke-test", version: "1.0.0" }
+            }, version === "2025-06-18" ? 1 : 2);
+            assert.equal(response.status, 200, "initialize HTTP status for " + version);
+            assert.equal(data.jsonrpc, "2.0");
+            assert.equal(data.result?.serverInfo?.name, "bhargavi-graphics");
+            assert.equal(data.result?.protocolVersion, version, "server must negotiate " + version);
+            assert.match(data.result?.instructions || "", /Bhargavi Graphics/i);
+            noSession(response, "initialize " + version);
+          }
+          passed.push("POST initialize + protocol negotiation (2025-06-18 and 2025-03-26)");
+
+          // 3. Tool discovery from a fresh, independent POST.
+          const listed = await rpc("tools/list", {}, 3);
+          assert.equal(listed.response.status, 200);
+          const names = (listed.data.result?.tools || []).map(t => t.name).sort();
+          assert.deepEqual(names, [
+            "get_contact_info",
+            "get_faqs",
+            "get_pricing_guide",
+            "get_service_details",
+            "get_service_recommendations",
+            "list_services",
+            "submit_enquiry"
+          ]);
+          noSession(listed.response, "tools/list");
+          passed.push("tools/list exposes all seven expected tools");
+
+          // 4. Execute a read-only tool; never submit a real enquiry.
+          const called = await rpc("tools/call", {
+            name: "list_services",
+            arguments: {}
+          }, 4);
+          assert.equal(called.response.status, 200);
+          const result = called.data.result;
+          assert.equal(result?.isError, undefined);
+          const payload = JSON.parse(result?.content?.find(c => c.type === "text")?.text || "null");
+          assert.equal(payload.count, 18);
+          assert.equal(payload.categories.length, 6);
+          assert.equal(payload.business, "Bhargavi Graphics");
+          noSession(called.response, "tools/call list_services");
+          passed.push("read-only list_services tool call returns 18 services / six categories");
+
+          // 5. Statelessness: another independent request succeeds with no session header.
+          const second = await rpc("tools/list", {}, 5);
+          assert.equal(second.response.status, 200);
+          assert.equal(second.data.result?.tools?.length, 7);
+          noSession(second.response, "second independent tools/list request");
+          passed.push("independent requests work without session IDs or session state");
+
+          // 6. JSON-RPC error handling: unknown method must return method-not-found.
+          const invalid = await rpc("bhargavi/invalid-method", {}, 6);
+          assert.equal(invalid.data.jsonrpc, "2.0");
+          assert.equal(invalid.data.error?.code, -32601);
+          assert.equal(invalid.data.id, 6);
+          passed.push("unknown JSON-RPC method returns -32601 method-not-found");
+
+          // Additional HTTP behaviour: GET is rejected as documented; OPTIONS supports CORS.
+          const get = await fetch(url);
+          assert.equal(get.status, 405);
+          assert.equal(get.headers.get("allow"), "POST, OPTIONS");
+          const getBody = await get.json();
+          assert.match(getBody.error?.message || "", /stateless.*POST/i);
+
+          const options = await fetch(url, { method: "OPTIONS" });
+          assert.equal(options.status, 204);
+          assert.match(options.headers.get("access-control-allow-methods") || "", /POST/);
+          assert.equal(options.headers.get("access-control-allow-origin"), "*");
+          passed.push("GET returns documented 405 and OPTIONS CORS preflight returns 204");
+
+          console.log("PASS: " + passed.length + " production MCP verification checks");
+          for (const item of passed) console.log(" - " + item);
+          NODE
