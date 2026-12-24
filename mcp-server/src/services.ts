@@ -29,7 +29,7 @@ export const categories: Category[] = [
     name: "Packaging & Labels",
     short: "Custom packaging, printed boards, pouches, labels and stickers for products and retail.",
     intro:
-      "Packaging and label printing for brands, manufacturers and retail businesses — from custom cardboard boxes and printed flute board to flexible pouches, product labels and stickers.",
+      "Packaging and label printing for brands, manufacturers and retail businesses — from custom cardboard boxes and printed flute board to flexible pouches, product labels and stickers. Printing is arranged through production partners.",
   },
   {
     slug: "commercial-printing",
@@ -74,6 +74,10 @@ export const STATEMENTS = {
   pricing: "Pricing depends on quantity, material, GSM, size, printing and finishing requirements.",
 } as const;
 
+/** Approved production disclosure (mirrors lib/config.ts). */
+export const PRODUCTION_PARTNER_NOTE =
+  "Printing is arranged through production partners. Bhargavi Graphics coordinates your requirements, design support, proofing and delivery.";
+
 export type Product = {
   slug: string;
   name: string;
@@ -108,7 +112,7 @@ export const products: Product[] = [
     "packaging-labels",
     "Packaging / Cardboard Bulk Printing",
     "Custom packaging and cardboard box printing for products and bulk orders.",
-    "Customised packaging and cardboard box printing for brands, manufacturers, and bulk business requirements. We produce boxes and packaging to your size, material, and branding needs.",
+    "Customised packaging and cardboard box printing for brands, manufacturers, and bulk business requirements. Printing for boxes and packaging is arranged through production partners to your size, material, and branding needs.",
     ["Product packaging boxes", "Cardboard & folding cartons", "Custom sizes and styles", "Bulk order printing"],
     "Brands, manufacturers, FMCG, e-commerce, bulk product packaging",
   ),
@@ -283,6 +287,7 @@ export const FAQS: [string, string][] = [
     "How is pricing calculated?",
     `${STATEMENTS.pricing} Share your specifications and we will prepare a custom quotation.`,
   ],
+  ["Who does the printing?", PRODUCTION_PARTNER_NOTE],
   [
     "What is the typical turnaround time?",
     `${STATEMENTS.turnaround} Share your quantity, specifications and delivery location so we can confirm the schedule.`,
@@ -328,6 +333,26 @@ export function serviceMoq(p: Product): string {
 
 export function serviceTurnaround(p: Product): string {
   return p.turnaround || STATEMENTS.turnaround;
+}
+
+/** Three deterministic, service-specific FAQs (mirrors lib/products.ts). */
+export function serviceFaqs(p: Product): [string, string][] {
+  const samples = p.uses.slice(0, 3).join(", ").toLowerCase();
+  const bestFor = (p.bestFor || `businesses across ${SITE.serviceArea}`).replace(/\.$/, "");
+  return [
+    [
+      `What can I order under ${p.name}?`,
+      `${SITE.name} coordinates ${p.name} for ${samples}, among other requirements. Share your specification for a custom quotation.`,
+    ],
+    [
+      `Who is ${p.name} suitable for?`,
+      `Typical users include ${bestFor}. Share your requirement and we will confirm the right option and quotation.`,
+    ],
+    [
+      `What details should I share for ${p.name}?`,
+      `Share quantity, size, material, colour, finishing and delivery location. ${STATEMENTS.moq} ${STATEMENTS.turnaround} ${STATEMENTS.pricing}`,
+    ],
+  ];
 }
 
 const RECOMMENDATION_RULES: { triggers: string[]; slugs: string[] }[] = [

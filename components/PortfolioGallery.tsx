@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 
 type Item = { src: string; category: string; width: number; height: number };
 
@@ -46,11 +47,12 @@ export default function PortfolioGallery({ items }: { items: Item[] }) {
           const number = item.src.match(/-(\d+)\.jpg$/)?.[1] ?? "";
           return (
             <a key={item.src} className="portfolio-item" href={item.src} target="_blank" rel="noopener noreferrer">
-              <img
+              <Image
                 src={item.src}
                 alt={`${LABELS[item.category] ?? item.category} design work sample ${Number(number) || ""}`.trim()}
                 width={item.width}
                 height={item.height}
+                sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw"
                 loading="lazy"
               />
             </a>

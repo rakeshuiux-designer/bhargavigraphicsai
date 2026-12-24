@@ -64,6 +64,7 @@ async function main() {
     assert.ok(listing.services.every((s) => s.category && s.categoryName && s.moq && s.turnaround && s.url));
     assert.ok(listing.services.every((s) => s.moq === STATEMENTS.moq && s.turnaround === STATEMENTS.turnaround));
     assert.deepEqual(listing.statements, STATEMENTS);
+    assert.match(listing.productionNote, /production partners/);
     assertNoOldClaims(listing, "list_services");
     console.log("  ✓ list_services returns the 18-service catalog in six categories with approved wording");
 
@@ -81,6 +82,9 @@ async function main() {
     assert.equal(details.turnaround, STATEMENTS.turnaround);
     assert.equal(details.pricing, STATEMENTS.pricing);
     assert.match(details.whatsapp, /^https:\/\/wa\.me\/919441230700\?text=/);
+    assert.match(details.productionNote, /production partners/);
+    assert.ok(Array.isArray(details.faqs) && details.faqs.length >= 3, "get_service_details should include service-specific FAQs");
+    assert.ok(details.faqs.some((f) => /packaging-cardboard-bulk-printing|boxes/i.test(f.question + f.answer)));
     assertNoOldClaims(details, "get_service_details");
     console.log("  ✓ get_service_details returns category, approved guidance and a WhatsApp deep link");
 
@@ -117,6 +121,7 @@ async function main() {
     assert.equal(contact.phone, "+919441230700");
     assert.equal(contact.email, "rakesh@wedobulkprinting.in");
     assert.equal(contact.serviceArea, "Andhra Pradesh and Telangana");
+    assert.match(contact.productionNote, /production partners/);
     console.log("  ✓ get_contact_info returns business details");
 
     const pricing = jsonContent(await client.callTool({ name: "get_pricing_guide", arguments: {} }));
@@ -124,6 +129,7 @@ async function main() {
     assert.equal(pricing.productionAndDeliveryTimelines, STATEMENTS.turnaround);
     assert.equal(pricing.pricing, STATEMENTS.pricing);
     assert.equal(pricing.serviceArea, "Andhra Pradesh and Telangana");
+    assert.match(pricing.productionNote, /production partners/);
     assertNoOldClaims(pricing, "get_pricing_guide");
     console.log("  ✓ get_pricing_guide returns approved MOQ, timeline and pricing guidance");
 

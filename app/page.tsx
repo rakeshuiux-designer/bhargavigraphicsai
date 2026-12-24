@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { products } from "@/lib/products";
-import { SITE, STATEMENTS, waLink } from "@/lib/config";
+import { SITE, STATEMENTS, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import ServiceGroups from "@/components/ServiceGroups";
+import SiteImage from "@/components/SiteImage";
 
 const why = [
   {
@@ -69,8 +70,8 @@ export default function Home() {
             <p className="eyebrow">Printing &amp; Graphic Designing in Hyderabad</p>
             <h1>All types of Bulk Printing Solutions, for AP &amp; Telangana</h1>
             <p className="lead">
-              From custom product packaging to commercial printing, {SITE.name} delivers tailored printing solutions for
-              businesses, manufacturers, and brands across {SITE.serviceArea}.
+              From custom product packaging to commercial printing, {SITE.name} coordinates tailored printing solutions
+              through production partners for businesses, manufacturers, and brands across {SITE.serviceArea}.
             </p>
             <div className="row">
               <a className="btn o" href="#services">Explore Our Services</a>
@@ -83,12 +84,13 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-media card">
-            <img
+            <SiteImage
               src="/products/offset-printing-machine.jpg"
-              alt="Offset printing machine at Bhargavi Graphics"
-              width="1200"
-              height="800"
-              fetchPriority="high"
+              alt="Offset printing for bulk orders arranged by Bhargavi Graphics through production partners"
+              width={1200}
+              height={800}
+              priority
+              sizes="(max-width: 900px) 100vw, 560px"
             />
           </div>
         </div>
@@ -131,6 +133,7 @@ export default function Home() {
               </div>
             ))}
           </div>
+          <p className="muted small" style={{ marginTop: 18 }}>{PRODUCTION_PARTNER_NOTE}</p>
         </div>
       </section>
 
@@ -140,8 +143,8 @@ export default function Home() {
             <p className="eyebrow">Portfolio</p>
             <h2>See Our Design &amp; Print Work</h2>
             <p className="muted">
-              We’ve worked on packaging, labels, cards, brochures, and brand print materials for different businesses.
-              View a selection of our work in the portfolio.
+              Our design and print portfolio covers packaging, labels, cards, brochures, and brand print materials for
+              different businesses. View a selection of the work in the portfolio.
             </p>
             <div className="row" style={{ justifyContent: "center" }}>
               <Link className="btn o" href="/portfolio">View Portfolio</Link>

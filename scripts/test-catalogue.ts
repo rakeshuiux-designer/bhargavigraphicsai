@@ -17,8 +17,9 @@ import {
   serviceGallery,
   serviceMoq,
   serviceTurnaround,
+  serviceFaqs,
 } from "../lib/products";
-import { STATEMENTS, SITE } from "../lib/config";
+import { STATEMENTS, SITE, PRODUCTION_PARTNER_NOTE } from "../lib/config";
 import * as mirror from "../mcp-server/src/services";
 
 const ROOT = process.cwd();
@@ -161,10 +162,20 @@ test("shared FAQs and helpers use only approved wording", () => {
   assert.ok(faqMap.get("How is pricing calculated?")?.includes(STATEMENTS.pricing));
   assert.ok(faqMap.get("What is the typical turnaround time?")?.includes(STATEMENTS.turnaround));
   assert.match(faqMap.get("Which areas do you deliver to?") || "", /Andhra Pradesh and Telangana/);
+  assert.equal(faqMap.get("Who does the printing?"), PRODUCTION_PARTNER_NOTE);
+  assert.equal(mirror.PRODUCTION_PARTNER_NOTE, PRODUCTION_PARTNER_NOTE);
   for (const p of products) {
     assert.equal(serviceMoq(p), STATEMENTS.moq);
     assert.equal(serviceTurnaround(p), STATEMENTS.turnaround);
+    const derived = serviceFaqs(p);
+    assert.equal(derived.length, 3, `${p.slug} has three service-specific FAQs`);
+    for (const [q, a] of derived) {
+      assert.ok(q.includes(p.name) || /What details should I share/.test(q), `${p.slug} FAQ is service-specific: ${q}`);
+      assert.ok(a.length > 40, `${p.slug} FAQ answer has substance`);
+    }
+    assert.deepEqual(mirror.serviceFaqs(mirror.findProduct(p.slug)!), derived, `${p.slug} mirror serviceFaqs match`);
   }
+  assert.equal(new Set(products.map((p) => JSON.stringify(serviceFaqs(p)))).size, products.length, "service FAQ sets are unique per service");
 });
 
 test("service area is Andhra Pradesh and Telangana everywhere in config", () => {
@@ -226,6 +237,7 @@ test("standalone MCP mirror stays in sync with the website catalogue", () => {
     assert.equal(m!.turnaround, undefined);
   }
   assert.deepEqual(mirror.FAQS, faqs);
+  assert.ok(llmsIncludesProductionNote());
 
   for (const useCase of [
     "cardboard boxes for a cosmetics brand",
@@ -293,6 +305,12 @@ test("llms.txt lists the 18 services and six category hubs with approved wording
     assert.ok(llms.includes(`https://www.wedobulkprinting.in/${p.slug}`), `llms.txt should link ${p.slug}`);
   }
   assert.match(llms, /Andhra Pradesh and Telangana/);
+  assert.ok(llms.includes("production partners"), "llms.txt should disclose production partners");
+  assert.ok(llms.includes(PRODUCTION_PARTNER_NOTE), "llms.txt should carry the approved production-partner note");
 });
+
+function llmsIncludesProductionNote() {
+  return fs.readFileSync(path.join(ROOT, "public", "llms.txt"), "utf8").includes(PRODUCTION_PARTNER_NOTE);
+}
 
 console.log(`\n${passed.length} catalogue tests passed.`);

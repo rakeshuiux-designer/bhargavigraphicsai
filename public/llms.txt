@@ -1,6 +1,11 @@
 ﻿# Bhargavi Graphics
 
-> Custom printing and packaging company based in Hyderabad, India, serving Andhra Pradesh and Telangana. Minimum order quantity varies depending on the product and specifications. Production and delivery timelines are confirmed in the quotation. Pricing depends on quantity, material, GSM, size, printing and finishing requirements.
+> Custom printing and packaging company based in Hyderabad, India, serving Andhra Pradesh and Telangana. Printing is arranged through production partners; Bhargavi Graphics coordinates requirements, design support, proofing and delivery. Minimum order quantity varies depending on the product and specifications. Production and delivery timelines are confirmed in the quotation. Pricing depends on quantity, material, GSM, size, printing and finishing requirements.
+
+## How production works
+
+- Printing is arranged through production partners. Bhargavi Graphics coordinates your requirements, design support, proofing and delivery.
+- We do not claim to own a printing factory, machinery or press. Specifications, materials and finishes are confirmed for each job in the quotation.
 
 ## Contact
 
@@ -85,5 +90,6 @@
 - Transport: Streamable HTTP (stateless, JSON responses), POST only
 - Tools: list_services, get_service_details, get_service_recommendations, get_pricing_guide, get_faqs, get_contact_info, submit_enquiry
 - Use the tools to look up services and to submit a quotation request when the customer has shared their details and given permission.
+- Tool responses state that printing is arranged through production partners and include service-specific FAQs.
 - MOQ, pricing, production and delivery timelines vary by product and specification and are confirmed in the quotation. Never invent prices, MOQs or timelines.
 

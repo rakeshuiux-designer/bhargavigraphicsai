@@ -9,6 +9,13 @@ export const STATEMENTS = {
   pricing: "Pricing depends on quantity, material, GSM, size, printing and finishing requirements.",
 } as const;
 
+/**
+ * Approved production disclosure. Bhargavi Graphics coordinates jobs and
+ * works with production partners; it does not claim to own a factory or presses.
+ */
+export const PRODUCTION_PARTNER_NOTE =
+  "Printing is arranged through production partners. Bhargavi Graphics coordinates your requirements, design support, proofing and delivery.";
+
 export const SITE = {
   name: "Bhargavi Graphics",
   legalName: "Bhargavi Graphics",

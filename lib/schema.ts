@@ -89,6 +89,7 @@ export function businessNode() {
         "@type": "Service",
         name: p.name,
         url: `${SITE.url}/${p.slug}`,
+        provider: { "@id": BUSINESS_ID },
       })),
     },
   };

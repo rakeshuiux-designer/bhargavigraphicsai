@@ -1,4 +1,4 @@
-import { STATEMENTS } from "@/lib/config";
+import { PRODUCTION_PARTNER_NOTE, STATEMENTS } from "@/lib/config";
 
 export type BlogPost = {
   slug: string;
@@ -14,7 +14,7 @@ export type BlogPost = {
   serviceSlug?: string;
 };
 
-const UPDATED = "2026-12-22";
+const UPDATED = "2026-12-24";
 
 export const blogPosts: BlogPost[] = [
   {
@@ -33,9 +33,9 @@ export const blogPosts: BlogPost[] = [
 
 If you manufacture or sell products in Hyderabad, Andhra Pradesh, or Telangana, your packaging is often the first physical touchpoint a customer has with your brand. Bulk cardboard box printing lets you order custom-printed boxes in larger quantities at a lower per-unit cost — ideal for e-commerce brands, FMCG companies, and manufacturers.
 
-## What We Print
+## What We Arrange
 
-At Bhargavi Graphics, we specialise in custom cardboard and corrugated box printing for:
+${PRODUCTION_PARTNER_NOTE} Bhargavi Graphics coordinates custom cardboard and corrugated box printing for:
 
 - Product packaging boxes (retail and shipping)
 - Folding cartons for consumer goods
@@ -48,7 +48,7 @@ ${STATEMENTS.moq} ${STATEMENTS.pricing} ${STATEMENTS.turnaround}
 
 ## Materials and Finishes
 
-We work with a range of materials and can advise you on the right option for your product:
+Jobs can be produced in a range of materials, and we can advise you on the right option for your product:
 
 - Art card, duplex board, and corrugated board
 - Lamination (matte or gloss), UV coating, foiling, and die-cutting
@@ -101,7 +101,7 @@ Best for: **Short runs and quick turnaround**
 
 For large bulk printing orders, **offset printing** typically offers the best value. For smaller quantities or urgent needs, digital printing may be more suitable.
 
-Bhargavi Graphics offers offset printing services for bulk orders, serving customers across Andhra Pradesh and Telangana from our base in Hyderabad. <a href="/request-a-quote">Request a quotation</a> today.
+${PRODUCTION_PARTNER_NOTE} Bhargavi Graphics coordinates offset printing for bulk orders, serving customers across Andhra Pradesh and Telangana from our base in Hyderabad. <a href="/request-a-quote">Request a quotation</a> today.
 `,
   },
   {
@@ -120,7 +120,9 @@ Bhargavi Graphics offers offset printing services for bulk orders, serving custo
 
 A well-designed brochure or catalogue is one of the most effective marketing tools for Hyderabad businesses. Whether you're launching a new product, promoting services, or building a corporate profile, printed brochures and catalogues help you reach customers directly.
 
-### Types We Print
+### Types We Arrange
+
+${PRODUCTION_PARTNER_NOTE}
 
 - **Bi-fold brochures** — Simple, cost-effective, ideal for product overviews
 - **Tri-fold brochures** — Classic marketing format, great for service details
@@ -133,7 +135,7 @@ ${STATEMENTS.moq} ${STATEMENTS.pricing}
 
 ### Design Support
 
-Not sure about your artwork? Our team can assist with graphic design and print-ready files. Share your requirements and we'll guide you through the process.
+Not sure about your artwork? We can assist with graphic design and print-ready files. Share your requirements and we'll guide you through the process.
 
 <a href="/brochure-printing">Learn more about brochure printing</a> | <a href="/request-a-quote">Request a quotation</a>
 `,
@@ -152,7 +154,7 @@ Not sure about your artwork? Our team can assist with graphic design and print-r
     content: `
 ## Flex and Vinyl Printing for Outdoor Branding
 
-For outdoor advertising, shop branding, and event promotions in Hyderabad, flex and vinyl printing offers durability and visibility at scale.
+For outdoor advertising, shop branding, and event promotions in Hyderabad, flex and vinyl printing offers durability and visibility at scale. ${PRODUCTION_PARTNER_NOTE}
 
 ### Applications
 
@@ -184,7 +186,7 @@ ${STATEMENTS.moq} ${STATEMENTS.pricing} <a href="/flex-vinyl-printing">View serv
     content: `
 ## Minimum Order Quantity (MOQ) for Bulk Printing
 
-${STATEMENTS.moq}
+${STATEMENTS.moq} ${PRODUCTION_PARTNER_NOTE}
 
 MOQ can vary depending on:
 
@@ -227,7 +229,9 @@ ${STATEMENTS.pricing}
 
 Labels and stickers are small but powerful branding tools. They add professionalism to your packaging and help your products stand out on shelves in Hyderabad and beyond.
 
-### What We Print
+### What We Arrange
+
+${PRODUCTION_PARTNER_NOTE}
 
 - Roll labels for product packaging
 - Die-cut stickers in custom shapes

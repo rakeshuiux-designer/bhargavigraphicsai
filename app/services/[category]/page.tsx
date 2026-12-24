@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { categories, productsByCategory, serviceGallery } from "@/lib/products";
 import { findCategory } from "@/lib/categories";
-import { SITE, STATEMENTS, waLink } from "@/lib/config";
+import { SITE, STATEMENTS, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import { BUSINESS_ID, WEBSITE_ID } from "@/lib/schema";
+import SiteImage from "@/components/SiteImage";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => categories.map((c) => ({ category: c.slug }));
@@ -94,6 +95,7 @@ export default async function CategoryPage({ params }: Props) {
           <p className="muted small category-note">
             {STATEMENTS.moq} {STATEMENTS.pricing} {STATEMENTS.turnaround}
           </p>
+          <p className="muted small category-note">{PRODUCTION_PARTNER_NOTE}</p>
         </div>
 
         {items.length === 1 ? (
@@ -103,7 +105,14 @@ export default async function CategoryPage({ params }: Props) {
               <article key={p.slug} className="card featured-service">
                 <div className="media featured-service-media">
                   {image ? (
-                    <img src={image} alt={`${p.name} sample`} loading="lazy" width="800" height="600" />
+                    <SiteImage
+                      src={image}
+                      alt={`${p.name} sample`}
+                      loading="lazy"
+                      width={800}
+                      height={533}
+                      sizes="(max-width: 1000px) 100vw, 50vw"
+                    />
                   ) : null}
                 </div>
                 <div className="featured-service-body">
@@ -134,7 +143,16 @@ export default async function CategoryPage({ params }: Props) {
               return (
                 <Link key={p.slug} href={`/${p.slug}`} className="card service-card">
                   <div className="media">
-                    {image ? <img src={image} alt={`${p.name} sample`} loading="lazy" width="800" height="600" /> : null}
+                    {image ? (
+                      <SiteImage
+                        src={image}
+                        alt={`${p.name} sample`}
+                        loading="lazy"
+                        width={800}
+                        height={533}
+                        sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw"
+                      />
+                    ) : null}
                   </div>
                   <div className="card-body">
                     <h2 className="card-title">{p.name}</h2>

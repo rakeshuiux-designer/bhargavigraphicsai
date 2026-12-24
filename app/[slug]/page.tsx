@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import {
   products,
   faqs,
+  serviceFaqs,
   relatedServices,
   serviceGallery,
   categoryName,
@@ -11,21 +12,21 @@ import {
   serviceTurnaround,
 } from "@/lib/products";
 import { findCategory } from "@/lib/categories";
-import { attributionFromSearchParams } from "@/lib/attribution";
 import QuoteForm from "@/components/QuoteForm";
-import { waLink, SITE, STATEMENTS } from "@/lib/config";
+import SiteImage from "@/components/SiteImage";
+import { waLink, SITE, STATEMENTS, PRODUCTION_PARTNER_NOTE } from "@/lib/config";
 import { businessRef } from "@/lib/schema";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => products.map((p) => ({ slug: p.slug }));
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = products.find((x) => x.slug === slug);
   if (!p) return { title: "Page not found" };
   const title = `${p.name} in Hyderabad`;
-  const description = `${p.short} Customised printing by ${SITE.name} in Hyderabad, serving ${SITE.serviceArea}. Request a quotation.`;
+  const description = `${p.short} Printing arranged through production partners by ${SITE.name}, Hyderabad. Request a quotation.`;
   const ogImage = { url: "/og-default.jpg", width: 1200, height: 630, alt: `${p.name} — ${SITE.name}` };
   return {
     title,
@@ -41,15 +42,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params, searchParams }: Props) {
+export default async function Page({ params }: Props) {
   const { slug } = await params;
   const p = products.find((x) => x.slug === slug);
   if (!p) notFound();
   const related = relatedServices(p.slug, 3);
   const category = findCategory(p.category);
   const gallery = serviceGallery(p);
-  const sp = (await searchParams) as Record<string, string | string[] | undefined>;
-  const attribution = attributionFromSearchParams(sp, `/${p.slug}`);
+  const pageFaqs = [...serviceFaqs(p), ...faqs];
 
   // Quote-based service: no price or Offer is published, because pricing depends
   // on quantity, material, GSM, size, printing and finishing requirements.
@@ -57,7 +57,7 @@ export default async function Page({ params, searchParams }: Props) {
     "@context": "https://schema.org",
     "@type": "Service",
     name: p.name,
-    description: p.intro,
+    description: `${p.intro} ${PRODUCTION_PARTNER_NOTE}`,
     serviceType: categoryName(p.category),
     category: categoryName(p.category),
     url: `${SITE.url}/${p.slug}`,
@@ -87,7 +87,7 @@ export default async function Page({ params, searchParams }: Props) {
   const ldFAQ = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map(([q, a]) => ({
+    mainEntity: pageFaqs.map(([q, a]) => ({
       "@type": "Question",
       name: q,
       acceptedAnswer: { "@type": "Answer", text: a },
@@ -137,12 +137,13 @@ export default async function Page({ params, searchParams }: Props) {
         <div className="grid gallery">
           {gallery.map((src, idx) => (
             <div className="card media" key={src + idx}>
-              <img
+              <SiteImage
                 src={src}
                 alt={`${p.name} example ${idx + 1}`}
                 loading={idx === 0 ? "eager" : "lazy"}
                 width={idx === 0 ? 800 : 1200}
-                height={idx === 0 ? 600 : 900}
+                height={idx === 0 ? 533 : 900}
+                sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw"
               />
             </div>
           ))}
@@ -150,7 +151,8 @@ export default async function Page({ params, searchParams }: Props) {
 
         <div className="split section-block">
           <div className="card content-card">
-            <h2>What we print</h2>
+            <h2>Printing we arrange</h2>
+            <p className="muted small">{PRODUCTION_PARTNER_NOTE}</p>
             <ul className="checklist">
               {p.uses.map((u) => <li key={u}>{u}</li>)}
             </ul>
@@ -168,18 +170,19 @@ export default async function Page({ params, searchParams }: Props) {
               <li><strong>Design:</strong> Share your own artwork or ask for design assistance</li>
               <li><strong>Delivery:</strong> {SITE.serviceArea} (based in Hyderabad)</li>
               <li><strong>Payment:</strong> Bank Transfer / UPI</li>
+              <li><strong>Printing:</strong> Arranged through production partners</li>
             </ul>
           </div>
         </div>
 
         <div style={{ margin: "40px 0" }} id="quote-form">
-          <QuoteForm product={p.name} attribution={attribution} />
+          <QuoteForm product={p.name} />
         </div>
 
         <div className="section-block">
           <h2>FAQs</h2>
           <div className="faq-list">
-            {faqs.map(([q, a]) => (
+            {pageFaqs.map(([q, a]) => (
               <details key={q} className="card faq-item">
                 <summary>{q}</summary>
                 <p>{a}</p>
@@ -195,7 +198,14 @@ export default async function Page({ params, searchParams }: Props) {
               {related.map((r) => (
                 <Link className="card service-card" key={r.slug} href={`/${r.slug}`}>
                   <div className="media">
-                    <img src={r.image || `/products/${r.slug}-1.jpg`} alt={`${r.name} sample`} loading="lazy" width="800" height="600" />
+                    <SiteImage
+                      src={r.image || `/products/${r.slug}-1.jpg`}
+                      alt={`${r.name} sample`}
+                      loading="lazy"
+                      width={800}
+                      height={533}
+                      sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw"
+                    />
                   </div>
                   <div className="card-body">
                     <h3 className="card-title">{r.name}</h3>

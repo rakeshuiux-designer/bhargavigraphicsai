@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { categories, products } from "@/lib/products";
-import { SITE, STATEMENTS, waLink } from "@/lib/config";
+import { SITE, STATEMENTS, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import { BUSINESS_ID, WEBSITE_ID } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -31,6 +31,7 @@ export default function AboutPage() {
           {SITE.name} is a printing and packaging business based in Hyderabad, Telangana, serving customers across
           Andhra Pradesh and Telangana.
         </p>
+        <p className="muted">{PRODUCTION_PARTNER_NOTE}</p>
 
         <div className="section-block">
           <h2>What we do</h2>
@@ -53,6 +54,7 @@ export default function AboutPage() {
         <div className="section-block">
           <h2>How we work</h2>
           <ul>
+            <li>{PRODUCTION_PARTNER_NOTE}</li>
             <li>Custom sizes, materials and finishes to your requirement.</li>
             <li>Share your own print-ready artwork, or ask for graphic design assistance.</li>
             <li>{STATEMENTS.moq}</li>

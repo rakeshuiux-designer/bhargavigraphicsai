@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
 import { blogPosts, getPost } from "../data";
 import { formatDate } from "../format";
-import { SITE } from "@/lib/config";
+import { SITE, PRODUCTION_PARTNER_NOTE } from "@/lib/config";
 import { BUSINESS_ID, WEBSITE_ID } from "@/lib/schema";
 import { findProduct } from "@/lib/products";
 
@@ -191,9 +191,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <div className="article-cta">
             <h3>Need help with printing?</h3>
             <p>
-              Planning a printing project? We can help with packaging, brochures, flex banners, labels, and more for
-              businesses across {SITE.serviceArea}, with our base in Hyderabad.
+              Planning a printing project? We can help coordinate packaging, brochures, flex banners, labels, and more
+              for businesses across {SITE.serviceArea}, with our base in Hyderabad.
             </p>
+            <p className="muted small">{PRODUCTION_PARTNER_NOTE}</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <Link href="/request-a-quote" className="btn">
                 Request a Quotation

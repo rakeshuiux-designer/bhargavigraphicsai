@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
-import { SITE } from "@/lib/config";
+import { SITE, PRODUCTION_PARTNER_NOTE } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -25,6 +25,7 @@ export default function TermsPage() {
         print. Descriptions on the site are general; the exact specification of your job is the one agreed in your
         quotation and order confirmation.
       </p>
+      <p>{PRODUCTION_PARTNER_NOTE}</p>
 
       <h2>Quotations and pricing</h2>
       <ul>

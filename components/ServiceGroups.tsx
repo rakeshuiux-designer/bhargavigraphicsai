@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { categories, productsByCategory, serviceGallery, type Product } from "@/lib/products";
+import SiteImage from "@/components/SiteImage";
 
 type Props = {
   /** Heading level for category titles. Use 2 on the /services hub, 3 on the home page. */
@@ -17,7 +18,14 @@ function ServiceCard({ p, level }: { p: Product; level: 2 | 3 | 4 }) {
     <Link href={`/${p.slug}`} className="card service-card">
       <div className="media">
         {image ? (
-          <img src={image} alt={`${p.name} sample`} loading="lazy" width="800" height="600" />
+          <SiteImage
+            src={image}
+            alt={`${p.name} sample`}
+            loading="lazy"
+            width={800}
+            height={533}
+            sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw"
+          />
         ) : null}
       </div>
       <div className="card-body">

@@ -35,6 +35,9 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: projectRoot,
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   async headers() {
     return [
       {

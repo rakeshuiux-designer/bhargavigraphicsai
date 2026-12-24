@@ -833,23 +833,28 @@ async function main() {
     assert.ok(business.openingHoursSpecification.length >= 1);
     assert.equal(business.hasOfferCatalog["@type"], "OfferCatalog");
     assert.equal(business.hasOfferCatalog.itemListElement.length, 18);
-    assert.ok(business.hasOfferCatalog.itemListElement.every((s) => s["@type"] === "Service" && s.name && /^https:\/\//.test(s.url)));
+    assert.ok(
+      business.hasOfferCatalog.itemListElement.every(
+        (s) => s["@type"] === "Service" && s.name && /^https:\/\//.test(s.url) && s.provider?.["@id"] === business["@id"],
+      ),
+    );
     const website = nodes.find((n) => n["@type"] === "WebSite");
     assert.ok(website && website["@id"].endsWith("#website"));
     assert.equal(website.publisher["@id"], business["@id"]);
     assert.ok(!scripts[0][1].includes('"@type":"Offer"'), "business graph must not publish Offer/price data");
-    assert.ok(html.includes("/favicon.svg") && html.includes("/apple-icon.png"));
+    assert.ok(html.includes("/favicon.png") && html.includes("/apple-icon.png"));
+    assert.ok(html.includes("production partners") && html.includes("footer-logo.png"));
     assert.ok(html.includes("All types of Bulk Printing Solutions"));
     assert.ok(!html.includes("bhargavi.designprint@gmail.com"));
 
     const portfolioHtml = await (await fetch(`${base}/portfolio`)).text();
     const pScripts = [...portfolioHtml.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    const gallery = pScripts.find((s) => s["@type"] === "CollectionPage" && s.mainEntity?.["@type"] === "ImageGallery");
+    const gallery = pScripts.find((s) => s["@type"] === "ImageGallery");
     assert.ok(gallery, "portfolio ImageGallery schema missing");
-    assert.equal(gallery.mainEntity.numberOfItems, 95);
-    assert.equal(gallery.mainEntity.image.length, 95);
+    assert.ok(!("numberOfItems" in gallery), "ImageGallery must not use numberOfItems");
+    assert.equal(gallery.image.length, 95);
     assert.equal(gallery.isPartOf["@id"], "https://www.wedobulkprinting.in/#website");
-    assert.ok(gallery.mainEntity.image.every((img) => img["@type"] === "ImageObject" && img.contentUrl.startsWith("https://www.wedobulkprinting.in/portfolio/")));
+    assert.ok(gallery.image.every((img) => img["@type"] === "ImageObject" && img.contentUrl.startsWith("https://www.wedobulkprinting.in/portfolio/")));
   });
 
   await test("key pages render with approved wording, category architecture and no old claims", async () => {
@@ -863,7 +868,9 @@ async function main() {
     assert.ok(homeHtml.includes(STATEMENTS.pricing));
     assert.match(homeHtml, /href="\/services"/);
     assert.match(homeHtml, /\/og-default\.jpg/);
+    assert.ok(!homeHtml.includes("Offset printing machine at Bhargavi Graphics"), "hero alt must not imply press ownership");
     assert.ok(!homeHtml.includes("offset-printing-machine.png"), "home page should use optimised hero image");
+    assert.match(homeHtml, /production partners/);
 
     const quote = await fetch(`${base}/request-a-quote`);
     assert.equal(quote.status, 200);
@@ -884,6 +891,10 @@ async function main() {
     assert.ok(serviceHtml.includes(STATEMENTS.moq));
     assert.ok(serviceHtml.includes(STATEMENTS.turnaround));
     assert.ok(serviceHtml.includes(STATEMENTS.pricing));
+    assert.match(serviceHtml, /Who does the printing\?/);
+    assert.match(serviceHtml, /What can I order under /);
+    assert.match(serviceHtml, /Printing arranged through production partners/);
+    assert.ok(!serviceHtml.includes("What we print"), "service page should not claim in-house printing");
     assert.match(serviceHtml, /href="\/services\/packaging-labels"/);
     assert.ok(!serviceHtml.includes("packaging-cardboard-bulk-printing-2.svg"), "missing gallery image must not be referenced");
 
@@ -931,7 +942,7 @@ async function main() {
     assert.match(postHtml, /"@type":"Article"/);
     assert.match(postHtml, /BreadcrumbList/);
     assert.match(postHtml, /Published (?:<!-- -->)?5 Sep 2024/);
-    assert.match(postHtml, /Updated 22 Dec 2026/);
+    assert.match(postHtml, /Updated 24 Dec 2026/);
 
     // Blog body must render semantic headings and safe links, never raw Markdown/HTML.
     const articleBody = (html) => html.match(/<div class="article-body">([\s\S]*?)<\/div>/)?.[1] || "";

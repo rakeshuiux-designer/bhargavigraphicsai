@@ -198,7 +198,7 @@ await check("homepage has complete SEO/social metadata and LocalBusiness + WebSi
   assert(/<link rel="canonical" href="https:\/\/www\.wedobulkprinting\.in\/?"/i.test(html), "canonical link missing");
   assert(/property="og:title"/i.test(html) && /property="og:description"/i.test(html) && /property="og:image"/i.test(html), "Open Graph tags incomplete");
   assert(/name="twitter:card"/i.test(html), "twitter card missing");
-  assert(/rel="icon"[^>]*favicon\.svg/i.test(html), "favicon link missing");
+  assert(/rel="icon"[^>]*favicon\.png/i.test(html), "favicon link missing");
   assert(/rel="apple-touch-icon"[^>]*apple-icon\.png/i.test(html), "apple touch icon link missing");
 
   const business = findNode(nodes, "LocalBusiness");
@@ -261,10 +261,10 @@ await check("category page has CollectionPage ItemList and breadcrumb", async ()
 // --- portfolio -----------------------------------------------------------------
 await check("portfolio page has ImageGallery JSON-LD for all 95 images and reachable samples", async () => {
   const { html, nodes } = await fetchJsonLd(`${base}/portfolio`);
-  const page = findNode(nodes, "CollectionPage");
-  assert(page && page.mainEntity?.["@type"] === "ImageGallery", "ImageGallery missing");
-  assert(page.mainEntity.numberOfItems === 95, `expected 95 portfolio items, got ${page.mainEntity.numberOfItems}`);
-  const images = page.mainEntity.image || [];
+  const gallery = findNode(nodes, "ImageGallery");
+  assert(gallery, "ImageGallery missing");
+  assert(!("numberOfItems" in gallery), "ImageGallery must not use numberOfItems");
+  const images = gallery.image || [];
   assert(images.length === 95, `expected 95 ImageObjects, got ${images.length}`);
   for (const img of images) {
     assert(img.contentUrl?.startsWith(`${base}/portfolio/`), `unexpected image URL ${img.contentUrl}`);
@@ -304,7 +304,7 @@ await check("guide article has Article JSON-LD with publisher/author and dates",
 
 // --- static assets --------------------------------------------------------------
 await check("favicon, apple icon, OG image and footer logo are served", async () => {
-  for (const p of ["/favicon.svg", "/apple-icon.png", "/og-default.jpg", "/footer-logo.svg"]) {
+  for (const p of ["/favicon.png", "/apple-icon.png", "/og-default.jpg", "/footer-logo.png"]) {
     const r = await fetch(`${base}${p}`);
     assert(r.status === 200, `${p} returned ${r.status}`);
   }

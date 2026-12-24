@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import PortfolioGallery from "@/components/PortfolioGallery";
 import portfolio from "@/data/portfolio.json";
-import { SITE, waLink } from "@/lib/config";
+import { SITE, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import { BUSINESS_ID, WEBSITE_ID } from "@/lib/schema";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -21,29 +21,26 @@ export const metadata: Metadata = {
 
 export default function PortfolioPage() {
   const items = portfolio as { src: string; category: string; width: number; height: number }[];
+  // ImageGallery is itself a WebPage/CollectionPage subtype. numberOfItems is
+  // not a schema.org property on ImageGallery, so the image list carries the count.
   const ldGallery = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
+    "@type": "ImageGallery",
     "@id": `${SITE.url}/portfolio#page`,
-    name: `Portfolio — ${SITE.name}`,
+    name: `${SITE.name} design and print portfolio`,
     url: `${SITE.url}/portfolio`,
     description: `A selection of graphic design and print work by ${SITE.name} — brochures, advertisements, branding, logos and packaging.`,
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": BUSINESS_ID },
-    mainEntity: {
-      "@type": "ImageGallery",
-      name: `${SITE.name} design and print portfolio`,
-      numberOfItems: items.length,
-      image: items.map((it) => ({
-        "@type": "ImageObject",
-        contentUrl: `${SITE.url}${it.src}`,
-        width: it.width,
-        height: it.height,
-        caption: `${CATEGORY_LABELS[it.category] || it.category} work — ${SITE.name}`,
-        creator: { "@id": BUSINESS_ID },
-        copyrightHolder: { "@id": BUSINESS_ID },
-      })),
-    },
+    image: items.map((it) => ({
+      "@type": "ImageObject",
+      contentUrl: `${SITE.url}${it.src}`,
+      width: it.width,
+      height: it.height,
+      caption: `${CATEGORY_LABELS[it.category] || it.category} work — ${SITE.name}`,
+      creator: { "@id": BUSINESS_ID },
+      copyrightHolder: { "@id": BUSINESS_ID },
+    })),
   };
   return (
     <div className="sec">
@@ -52,8 +49,9 @@ export default function PortfolioPage() {
         <h1>Our Design &amp; Print Work</h1>
         <p className="lead">
           A selection of graphic design work by {SITE.name} - brochures, advertisements, branding, logos and packaging.
-          Need something similar? We can design and print it for you.
+          Need something similar? We can design and arrange printing for you through production partners.
         </p>
+        <p className="muted small">{PRODUCTION_PARTNER_NOTE}</p>
 
         <PortfolioGallery items={items} />
 

@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { blogPosts } from "./data";
 import { formatDate } from "./format";
-import { SITE } from "@/lib/config";
+import { SITE, PRODUCTION_PARTNER_NOTE } from "@/lib/config";
+import SiteImage from "@/components/SiteImage";
 
 export const metadata: Metadata = {
   title: "Printing Guides & Tips",
@@ -40,13 +41,21 @@ export default function BlogPage() {
               Practical advice on bulk printing, packaging design, materials, and timelines from Bhargavi Graphics —
               serving businesses across {SITE.serviceArea}.
             </p>
+            <p className="muted small">{PRODUCTION_PARTNER_NOTE}</p>
           </div>
         </div>
         <div className="grid blog-grid">
           {blogPosts.map((post) => (
             <Link key={post.slug} href={`/blog/${post.slug}`} className="card blog-card">
               <div className="media">
-                <img src={post.image} alt={post.title} loading="lazy" width="800" height="600" />
+                <SiteImage
+                  src={post.image}
+                  alt={post.title}
+                  loading="lazy"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw"
+                />
               </div>
               <div className="card-body">
                 <span className="muted small blog-date">{formatDate(post.date)}</span>

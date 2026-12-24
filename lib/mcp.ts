@@ -21,8 +21,9 @@ import {
   categoryName,
   serviceMoq,
   serviceTurnaround,
+  serviceFaqs,
 } from "@/lib/products";
-import { SITE, STATEMENTS, waLink } from "@/lib/config";
+import { SITE, STATEMENTS, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import { processEnquiry } from "@/lib/enquiry";
 
 const ListServicesInput = z.object({});
@@ -111,7 +112,8 @@ export function registerBhargaviTools(server: McpServer): McpServer {
                 services: list,
                 count: list.length,
                 statements: STATEMENTS,
-                note: "Minimum order quantity, pricing, production and delivery timelines vary by product and specification and are confirmed in the quotation. Never invent prices or timelines.",
+                productionNote: PRODUCTION_PARTNER_NOTE,
+                note: `${PRODUCTION_PARTNER_NOTE} Minimum order quantity, pricing, production and delivery timelines vary by product and specification and are confirmed in the quotation. Never invent prices or timelines.`,
               },
               null,
               2,
@@ -155,6 +157,8 @@ export function registerBhargaviTools(server: McpServer): McpServer {
                 moq: serviceMoq(p),
                 turnaround: serviceTurnaround(p),
                 pricing: STATEMENTS.pricing,
+                productionNote: PRODUCTION_PARTNER_NOTE,
+                faqs: serviceFaqs(p).map(([question, answer]) => ({ question, answer })),
                 url: `${SITE.url}/${p.slug}`,
                 whatsapp: waLink(p.name),
               },
@@ -195,6 +199,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
                 website: SITE.url,
                 mapLink: SITE.mapLink,
                 portfolio: SITE.portfolio,
+                productionNote: PRODUCTION_PARTNER_NOTE,
               },
               null,
               2,
@@ -227,6 +232,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
                 designSupport: "Share your own artwork or request graphic design assistance",
                 serviceArea: SITE.serviceArea,
                 customSizes: "Custom sizes and specifications available",
+                productionNote: PRODUCTION_PARTNER_NOTE,
                 note: "Quotations are prepared for each requirement. Submit an enquiry or message on WhatsApp for a custom quote.",
               },
               null,
@@ -282,6 +288,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
                 useCase,
                 recommendedServices: recommended,
                 count: recommended.length,
+                productionNote: PRODUCTION_PARTNER_NOTE,
                 nextStep:
                   recommended.length > 0
                     ? "Ask the customer for quantity, size, material, finishing and delivery location, then call submit_enquiry."
@@ -424,6 +431,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
               areaServed: SITE.areaServed,
               hours: SITE.hours,
               website: SITE.url,
+              productionNote: PRODUCTION_PARTNER_NOTE,
             },
             null,
             2,
@@ -454,6 +462,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
               paymentMethods: ["Bank Transfer", "UPI"],
               serviceArea: SITE.serviceArea,
               designSupport: "Own artwork accepted; design assistance available",
+              productionNote: PRODUCTION_PARTNER_NOTE,
             },
             null,
             2,
@@ -473,6 +482,7 @@ export function createMcpServer(): McpServer {
     {
       instructions:
         "Bhargavi Graphics is a printing and packaging business in Hyderabad, India, serving Andhra Pradesh and Telangana. " +
+        `${PRODUCTION_PARTNER_NOTE} ` +
         "Use list_services or get_service_recommendations to find suitable services, get_service_details for service information, " +
         "and get_pricing_guide for the approved MOQ, pricing and timeline guidance. " +
         "Minimum order quantity varies depending on the product and specifications. Production and delivery timelines are confirmed in the quotation. " +

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { SITE, waLink } from "@/lib/config";
+import { SITE, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import { BUSINESS_ID, WEBSITE_ID } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -26,7 +26,8 @@ export default function ContactPage() {
       <div className="wrap narrow">
         <p className="eyebrow">Contact</p>
         <h1>Contact Bhargavi Graphics</h1>
-        <p className="lead">Visit us in Hyderabad, call, WhatsApp or email for printing, packaging and design enquiries.</p>
+        <p className="lead">Call, WhatsApp or email us in Hyderabad for printing, packaging and design enquiries.</p>
+        <p className="muted small">{PRODUCTION_PARTNER_NOTE}</p>
 
         <div className="contact-inline card">
           <span><strong>Phone/WhatsApp:</strong> <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a></span>

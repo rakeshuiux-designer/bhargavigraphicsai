@@ -17,6 +17,8 @@ import {
   recommendServices,
   serviceMoq,
   serviceTurnaround,
+  serviceFaqs,
+  PRODUCTION_PARTNER_NOTE,
 } from "./services.js";
 
 // ---------------------------------------------------------------------------
@@ -117,6 +119,7 @@ export function createServer(): McpServer {
     {
       instructions:
         "Bhargavi Graphics is a printing and packaging business in Hyderabad, India, serving Andhra Pradesh and Telangana. " +
+        `${PRODUCTION_PARTNER_NOTE} ` +
         "Use list_services or get_service_recommendations to find suitable services, get_service_details for service information, " +
         "and get_pricing_guide for the approved MOQ, pricing and timeline guidance. " +
         "Minimum order quantity varies depending on the product and specifications. Production and delivery timelines are confirmed in the quotation. " +
@@ -159,7 +162,8 @@ server.registerTool(
               services: list,
               count: list.length,
               statements: STATEMENTS,
-              note: "Minimum order quantity, pricing, production and delivery timelines vary by product and specification and are confirmed in the quotation. Never invent prices or timelines.",
+              productionNote: PRODUCTION_PARTNER_NOTE,
+              note: `${PRODUCTION_PARTNER_NOTE} Minimum order quantity, pricing, production and delivery timelines vary by product and specification and are confirmed in the quotation. Never invent prices or timelines.`,
             },
             null,
             2,
@@ -198,6 +202,8 @@ server.registerTool(
               moq: serviceMoq(p),
               turnaround: serviceTurnaround(p),
               pricing: STATEMENTS.pricing,
+              productionNote: PRODUCTION_PARTNER_NOTE,
+              faqs: serviceFaqs(p).map(([question, answer]) => ({ question, answer })),
               url: `${SITE.url}/${p.slug}`,
               whatsapp: `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Hello ${SITE.name}, I am interested in ${p.name} printing services. Please share details, MOQ, pricing, and turnaround time.`)}`,
             },
@@ -238,6 +244,7 @@ server.registerTool(
               website: SITE.url,
               mapLink: SITE.mapLink,
               portfolio: SITE.portfolio,
+              productionNote: PRODUCTION_PARTNER_NOTE,
             },
             null,
             2,
@@ -270,6 +277,7 @@ server.registerTool(
               designSupport: "Share your own artwork or request graphic design assistance",
               serviceArea: SITE.serviceArea,
               customSizes: "Custom sizes and specifications available",
+              productionNote: PRODUCTION_PARTNER_NOTE,
               note: "Quotations are prepared for each requirement. Submit a quotation request or message on WhatsApp for a custom quote.",
             },
             null,
@@ -311,6 +319,7 @@ server.registerTool(
                 url: `${SITE.url}/${p!.slug}`,
               })),
               count: results.length,
+              productionNote: PRODUCTION_PARTNER_NOTE,
               nextStep:
                 results.length > 0
                   ? "Ask the customer for quantity, size, material, finishing and delivery location, then call submit_enquiry."

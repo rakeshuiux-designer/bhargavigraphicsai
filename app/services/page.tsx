@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { products, faqs } from "@/lib/products";
-import { SITE, waLink } from "@/lib/config";
+import { SITE, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import { BUSINESS_ID, WEBSITE_ID } from "@/lib/schema";
 import ServiceGroups from "@/components/ServiceGroups";
 
 export const metadata: Metadata = {
   title: "Printing & Packaging Services in Hyderabad",
   description:
-    "Explore all 18 printing and packaging services from Bhargavi Graphics, grouped into six categories — packaging, commercial print, stationery, healthcare, signage and promotional print for businesses in Andhra Pradesh and Telangana.",
+    "Explore 18 printing and packaging services from Bhargavi Graphics in six categories for businesses in Hyderabad, Andhra Pradesh and Telangana. Request a quotation.",
   alternates: { canonical: "/services" },
   openGraph: {
     title: `Printing & Packaging Services in Hyderabad | ${SITE.name}`,
@@ -81,6 +81,7 @@ export default function ServicesPage() {
             {products.length} printing and packaging services for businesses, manufacturers and brands — grouped into six
             categories. Serving customers across {SITE.serviceArea}, with our base in Hyderabad.
           </p>
+          <p className="muted small">{PRODUCTION_PARTNER_NOTE}</p>
           <div className="row">
             <Link className="btn" href="/request-a-quote">Request a Quote</Link>
             <a className="btn g" href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp Us</a>

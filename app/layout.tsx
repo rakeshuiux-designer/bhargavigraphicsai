@@ -1,8 +1,9 @@
 import "./globals.css";
 import Link from "next/link";
 import Script from "next/script";
+import Image from "next/image";
 import type { Metadata } from "next";
-import { SITE, waLink } from "@/lib/config";
+import { SITE, PRODUCTION_PARTNER_NOTE, waLink } from "@/lib/config";
 import { businessNode, websiteNode } from "@/lib/schema";
 import MobileNav from "@/components/MobileNav";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${SITE.url}/` },
   openGraph: {
     siteName: SITE.name,
     type: "website",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "64x64" }],
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site-header">
           <div className="wrap header-inner">
             <Link href="/" className="brand" aria-label={`${SITE.name} home`}>
-              <img src="/logo.png" alt={`${SITE.name} logo`} width="200" height="46" />
+              <Image src="/logo.png" alt={`${SITE.name} logo`} width={200} height={46} sizes="200px" priority />
             </Link>
             <nav className="nav" aria-label="Primary">
               <Link className="nav-link" href="/services">Services</Link>
@@ -71,8 +72,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site-footer">
           <div className="wrap footer-grid">
             <div>
-              <img src="/footer-logo.svg" alt={SITE.name} className="footer-logo" width="220" height="49" />
-              <p className="muted">Custom printing and packaging solutions for businesses, manufacturers, and brands.</p>
+              <Image src="/footer-logo.png" alt={`${SITE.name} logo`} className="footer-logo" width={269} height={59} sizes="269px" loading="lazy" />
+              <p className="muted">Printing and packaging solutions for businesses, manufacturers, and brands.</p>
+              <p className="muted small">{PRODUCTION_PARTNER_NOTE}</p>
               <p className="muted small">Contact: {SITE.contactName}</p>
             </div>
             <div>
