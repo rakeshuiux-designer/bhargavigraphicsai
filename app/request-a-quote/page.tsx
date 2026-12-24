@@ -1,5 +1,7 @@
 import QuoteForm from "@/components/QuoteForm";
+import PrintAssistant from "@/components/PrintAssistant";
 import { SITE } from "@/lib/config";
+import { attributionFromSearchParams } from "@/lib/attribution";
 
 type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
 
@@ -11,17 +13,7 @@ export const metadata = {
 
 export default async function QuotePage({ searchParams }: Props) {
   const sp = (await searchParams) as Record<string, string | string[] | undefined>;
-  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
-  const attribution = {
-    utm_source: first(sp["utm_source"]),
-    utm_medium: first(sp["utm_medium"]),
-    utm_campaign: first(sp["utm_campaign"]),
-    utm_term: first(sp["utm_term"]),
-    utm_content: first(sp["utm_content"]),
-    referrer: undefined,
-    landing_page: "/request-a-quote",
-    channel: first(sp["utm_source"]) ? "utm" : "direct",
-  };
+  const attribution = attributionFromSearchParams(sp, "/request-a-quote");
 
   return (
     <div className="sec">
@@ -35,6 +27,9 @@ export default async function QuotePage({ searchParams }: Props) {
           <span><strong>Hours:</strong> {SITE.hours}</span>
         </div>
         <QuoteForm attribution={attribution} />
+        <div style={{ marginTop: 24 }}>
+          <PrintAssistant />
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,10 @@
+{
+  "currency": "INR",
+  "confirmed": false,
+  "updated": null,
+  "defaults": {
+    "wastagePct": null,
+    "marginPct": null
+  },
+  "services": {}
+}

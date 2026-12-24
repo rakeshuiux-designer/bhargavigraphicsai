@@ -2,7 +2,7 @@
 
 This project stores enquiries in a Supabase table `enquiries` and uploaded artwork in a **private** storage bucket `quotes`. All database and storage access happens **server-side only** with the `service_role` key. The browser never receives that key.
 
-> Nothing in this guide has been applied to any database yet. Applying SQL to the existing Bhargavi production database needs explicit approval first.
+> **Current status (December 2026):** the new dedicated project `bhargavigraphics-ai` has `supabase/schema.sql` applied and is used by the **Preview** deployment only. The existing Bhargavi production database has **not** been touched. Applying Option B (or any SQL to the existing production database) needs explicit approval first.
 >
 > TourSet's Supabase project must not be used or touched.
 
@@ -41,16 +41,18 @@ select count(*) from public.enquiries;
 
 ## 2. Get the credentials
 
-In the Supabase dashboard → your project → **Project Settings → API** (labels vary slightly):
+In the Supabase dashboard → your project → **Connect** dialog, or **Project Settings → API Keys** (older dashboards: **Settings → API**):
 
 - **Project URL** → `SUPABASE_URL` (e.g. `https://abcdefgh.supabase.co`)
-- **service_role secret key** → `SUPABASE_SERVICE_KEY` (this bypasses RLS — treat it like a password)
-- The `anon` / publishable key is **not** used by this app.
+- **Secret key** (`sb_secret_...`) → `SUPABASE_SERVICE_KEY`. This is the current replacement for the legacy `service_role` key: it bypasses RLS, so treat it like a password. If your project still shows a legacy `service_role` JWT (`eyJ...`), that also works; either value goes in the same variable.
+- The publishable / `anon` key is **not** used by this app.
+
+The app sends the key on the `apikey` header (and as `Authorization: Bearer`), including on Storage uploads, which is compatible with both new `sb_secret_...` keys and legacy `service_role` JWTs.
 
 Never commit these values. Put them in:
 
-- Local: `.env.local` (already git-ignored)
-- Production: Vercel → Project → Settings → Environment Variables (Production + Preview as needed)
+- Local: `.env.supabase.local` (git-ignored) or `.env.local` (git-ignored)
+- Preview / Production: Vercel environment variables (`vercel env add` or Project → Settings → Environment Variables)
 
 ## 3. Apply the schema
 
@@ -59,20 +61,12 @@ Never commit these values. Put them in:
 1. Open **SQL Editor → New query**.
 2. Paste the full contents of `supabase/schema.sql` and click **Run**.
 3. This creates the `enquiries` table, indexes, RLS (enabled, no public policies), and the private `quotes` bucket.
-4. Verify:
-
-```sql
-select count(*) as columns
-from information_schema.columns
-where table_schema = 'public' and table_name = 'enquiries';   -- expect 27
-
-select relrowsecurity from pg_class where oid = 'public.enquiries'::regclass;  -- expect true
-
-select id, public from storage.buckets where id = 'quotes';   -- expect quotes | false
-
-select policyname from pg_policies
-where schemaname = 'public' and tablename = 'enquiries';      -- expect 0 rows
-```
+4. Verify: paste `supabase/verify.sql` into a new SQL Editor query and **Run**. Expected:
+   - `column_count = 28` (including `id`, `created_at`, `status`, the attribution columns, `lead_quality`, `conversion_status`, `revenue_value`);
+   - `rls_enabled = true`;
+   - `quotes | false` (private bucket);
+   - 0 rows in `pg_policies` for `public.enquiries`;
+   - 0 rows for `anon`/`authenticated` table privileges.
 
 Also confirm in **Storage** that the `quotes` bucket exists and is marked **Private**.
 
@@ -89,8 +83,8 @@ Also confirm in **Storage** that the `quotes` bucket exists and is marked **Priv
 
 ## 4. How this app uses the database
 
-- **Insert:** `POST {SUPABASE_URL}/rest/v1/enquiries` with `service_role` key (from `lib/enquiry.ts`; used by the website form and MCP `submit_enquiry`).
-- **Upload:** `POST {SUPABASE_URL}/storage/v1/object/quotes/<path>` (private bucket; the stored `file_path` is the object name, not a public URL).
+- **Insert:** `POST {SUPABASE_URL}/rest/v1/enquiries` with the server secret key (from `lib/enquiry.ts`; used by the website form and MCP `submit_enquiry`).
+- **Upload:** `POST {SUPABASE_URL}/storage/v1/object/quotes/<path>` with `apikey` + `Authorization: Bearer` (private bucket; the stored `file_path` is the object name, not a public URL).
 - **Admin read:** `GET {SUPABASE_URL}/rest/v1/enquiries?order=created_at.desc&limit=200` (only behind `/admin` Basic Auth).
 - **Admin update:** `PATCH {SUPABASE_URL}/rest/v1/enquiries?id=eq.<id>` with `conversion_status` and/or `revenue_value` (only behind `/admin` Basic Auth).
 - Resend notification email is optional (`RESEND_API_KEY`, `NOTIFY_EMAIL`).
@@ -112,7 +106,8 @@ Also confirm in **Storage** that the `quotes` bucket exists and is marked **Priv
 ## 5. Key hygiene
 
 - Keep `SUPABASE_SERVICE_KEY` server-side only. It is only read in server code (`lib/enquiry.ts`, `app/admin/page.tsx`, `app/api/admin/enquiries/route.ts`). Do not prefix it with `NEXT_PUBLIC_`.
-- If the key is ever pasted into a chat, screenshot, or commit, rotate it in Supabase → Project Settings → API → reset `service_role`, then update Vercel and `.env.local`.
+- If the key is ever pasted into a chat, screenshot, or commit, rotate it in Supabase (Project Settings → API Keys for `sb_secret_...` keys, or Settings → API → reset `service_role` for legacy JWT keys), then update Vercel and `.env.supabase.local` / `.env.local` and redeploy.
+- Least-privilege option: `service_role` may also hold `REFERENCES`, `TRIGGER` and `TRUNCATE` from Supabase defaults. The app does not need them; with approval you can run `revoke references, trigger, truncate on table public.enquiries from service_role;` (see `supabase/verify.sql`, step 8).
 - The `quotes` bucket must stay private. To let the team view an attached design later, use the Supabase dashboard or a server-side signed URL — never make the bucket public.
 - RLS stays enabled with no public policies. The admin dashboard and all writes go through server routes that use the `service_role` key.
 

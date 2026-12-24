@@ -79,3 +79,12 @@ on conflict (id) do update set public = false;
 
 -- No storage.objects policies are created: only the service_role key (server)
 -- can upload or read files in the private `quotes` bucket.
+
+-- 4. Server-side privileges --------------------------------------------------
+-- The app uses the service_role / secret key from server code only. Newer
+-- Supabase projects do not always grant table privileges to service_role
+-- automatically, so grant them explicitly (anon/authenticated stay revoked).
+
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.enquiries to service_role;
+grant usage, select on all sequences in schema public to service_role;

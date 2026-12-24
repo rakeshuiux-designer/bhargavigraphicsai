@@ -7,7 +7,17 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { products, SITE, findProduct, recommendServices } from "./services.js";
+import {
+  products,
+  SITE,
+  STATEMENTS,
+  categories,
+  categoryName,
+  findProduct,
+  recommendServices,
+  serviceMoq,
+  serviceTurnaround,
+} from "./services.js";
 
 // ---------------------------------------------------------------------------
 // Tool input schemas
@@ -103,12 +113,14 @@ async function forwardEnquiry(payload: SubmitEnquiryInputType): Promise<{ ok: bo
  */
 export function createServer(): McpServer {
   const server = new McpServer(
-    { name: "bhargavi-graphics", version: "1.0.0" },
+    { name: "bhargavi-graphics", version: "1.2.0" },
     {
       instructions:
-        "Bhargavi Graphics is a printing and packaging business in Hyderabad, India, serving Telangana and Andhra Pradesh. " +
-        "Use list_services or get_service_recommendations to find suitable services, get_service_details for specifications, " +
-        "and get_pricing_guide for MOQ/turnaround. Prices are quoted per job, so never invent prices. " +
+        "Bhargavi Graphics is a printing and packaging business in Hyderabad, India, serving Andhra Pradesh and Telangana. " +
+        "Use list_services or get_service_recommendations to find suitable services, get_service_details for service information, " +
+        "and get_pricing_guide for the approved MOQ, pricing and timeline guidance. " +
+        "Minimum order quantity varies depending on the product and specifications. Production and delivery timelines are confirmed in the quotation. " +
+        "Pricing depends on quantity, material, GSM, size, printing and finishing requirements. Never invent prices, MOQs or timelines. " +
         "When the customer wants a quote, collect name, mobile, email, product(s), quantity and delivery location, " +
         "confirm the details with them, then call submit_enquiry.",
     },
@@ -119,17 +131,19 @@ server.registerTool(
   "list_services",
   {
     title: "List Services",
-    description: "List all printing and packaging services offered by Bhargavi Graphics.",
+    description: "List all 18 printing and packaging services offered by Bhargavi Graphics, grouped into six categories.",
     inputSchema: ListServicesInput.shape,
   },
   async () => {
     const list = products.map((p) => ({
       slug: p.slug,
       name: p.name,
+      category: p.category,
+      categoryName: categoryName(p.category),
       short: p.short,
       bestFor: p.bestFor,
-      moq: p.moq,
-      turnaround: p.turnaround,
+      moq: serviceMoq(p),
+      turnaround: serviceTurnaround(p),
       url: `${SITE.url}/${p.slug}`,
     }));
     return {
@@ -138,9 +152,14 @@ server.registerTool(
           type: "text",
           text: JSON.stringify(
             {
+              business: SITE.name,
+              location: SITE.address,
+              serviceArea: SITE.serviceArea,
+              categories: categories.map((c) => ({ slug: c.slug, name: c.name, short: c.short, url: `${SITE.url}/services/${c.slug}` })),
               services: list,
               count: list.length,
-              note: "Minimum order quantity is 500+ pieces per item. Typical turnaround is around 3 days after design approval.",
+              statements: STATEMENTS,
+              note: "Minimum order quantity, pricing, production and delivery timelines vary by product and specification and are confirmed in the quotation. Never invent prices or timelines.",
             },
             null,
             2,
@@ -174,6 +193,11 @@ server.registerTool(
           text: JSON.stringify(
             {
               ...p,
+              categoryName: categoryName(p.category),
+              categoryUrl: `${SITE.url}/services/${p.category}`,
+              moq: serviceMoq(p),
+              turnaround: serviceTurnaround(p),
+              pricing: STATEMENTS.pricing,
               url: `${SITE.url}/${p.slug}`,
               whatsapp: `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Hello ${SITE.name}, I am interested in ${p.name} printing services. Please share details, MOQ, pricing, and turnaround time.`)}`,
             },
@@ -208,6 +232,7 @@ server.registerTool(
               whatsapp: `https://wa.me/${SITE.whatsapp}`,
               email: SITE.email,
               address: SITE.address,
+              serviceArea: SITE.serviceArea,
               areaServed: SITE.areaServed,
               hours: SITE.hours,
               website: SITE.url,
@@ -228,7 +253,7 @@ server.registerTool(
   "get_pricing_guide",
   {
     title: "Get Pricing Guide",
-    description: "Get MOQ, turnaround time, payment terms, and general pricing guidance for Bhargavi Graphics printing services.",
+    description: "Get approved MOQ, pricing factors, timeline, payment terms, service area and design support guidance for Bhargavi Graphics printing services.",
     inputSchema: GetPricingGuideInput.shape,
   },
   async () => {
@@ -238,13 +263,14 @@ server.registerTool(
           type: "text",
           text: JSON.stringify(
             {
-              minimumOrderQuantity: "500+ pieces per item (may vary by product/specification)",
-              typicalTurnaround: "Around 3 days after design approval and order confirmation",
+              minimumOrderQuantity: STATEMENTS.moq,
+              productionAndDeliveryTimelines: STATEMENTS.turnaround,
+              pricing: STATEMENTS.pricing,
               paymentMethods: ["Bank Transfer", "UPI"],
               designSupport: "Share your own artwork or request graphic design assistance",
-              delivery: "Hyderabad, Telangana, and Andhra Pradesh",
+              serviceArea: SITE.serviceArea,
               customSizes: "Custom sizes and specifications available",
-              note: "Quotations are based on product, quantity, size, material, colour, and finishing requirements. Submit a quotation request or WhatsApp for a custom quote.",
+              note: "Quotations are prepared for each requirement. Submit a quotation request or message on WhatsApp for a custom quote.",
             },
             null,
             2,
@@ -276,13 +302,19 @@ server.registerTool(
               recommendedServices: results.map((p) => ({
                 slug: p!.slug,
                 name: p!.name,
+                category: p!.category,
+                categoryName: categoryName(p!.category),
                 short: p!.short,
                 bestFor: p!.bestFor,
-                moq: p!.moq,
-                turnaround: p!.turnaround,
+                moq: serviceMoq(p!),
+                turnaround: serviceTurnaround(p!),
                 url: `${SITE.url}/${p!.slug}`,
               })),
               count: results.length,
+              nextStep:
+                results.length > 0
+                  ? "Ask the customer for quantity, size, material, finishing and delivery location, then call submit_enquiry."
+                  : "No exact match was found for that description. Call list_services to review all 18 services, or use submit_enquiry with 'Other (details in notes)'.",
             },
             null,
             2,
@@ -350,10 +382,13 @@ server.registerResource(
             products.map((p) => ({
               slug: p.slug,
               name: p.name,
+              category: p.category,
+              categoryName: categoryName(p.category),
               short: p.short,
               uses: p.uses,
-              moq: p.moq,
-              turnaround: p.turnaround,
+              moq: serviceMoq(p),
+              turnaround: serviceTurnaround(p),
+              pricing: STATEMENTS.pricing,
               bestFor: p.bestFor,
               url: `${SITE.url}/${p.slug}`,
             })),
@@ -388,6 +423,7 @@ server.registerResource(
               whatsapp: `https://wa.me/${SITE.whatsapp}`,
               email: SITE.email,
               address: SITE.address,
+              serviceArea: SITE.serviceArea,
               areaServed: SITE.areaServed,
               hours: SITE.hours,
               website: SITE.url,
@@ -416,10 +452,11 @@ server.registerResource(
           mimeType: "application/json",
           text: JSON.stringify(
             {
-              minimumOrderQuantity: "500+ pieces per item",
-              typicalTurnaround: "Around 3 days after design approval & confirmation",
+              minimumOrderQuantity: STATEMENTS.moq,
+              productionAndDeliveryTimelines: STATEMENTS.turnaround,
+              pricing: STATEMENTS.pricing,
               paymentMethods: ["Bank Transfer", "UPI"],
-              delivery: "Hyderabad, Telangana, Andhra Pradesh",
+              serviceArea: SITE.serviceArea,
               designSupport: "Own artwork accepted; design assistance available",
             },
             null,

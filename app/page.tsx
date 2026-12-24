@@ -1,14 +1,63 @@
 import Link from "next/link";
 import { products } from "@/lib/products";
-import { SITE, waLink } from "@/lib/config";
+import { SITE, STATEMENTS, waLink } from "@/lib/config";
+import ServiceGroups from "@/components/ServiceGroups";
 
 const why = [
-  { title: "Customised solutions", text: "Sizes, materials, finishes, and quantities tailored to your requirement." },
-  { title: "Design support", text: "Share your own artwork or get graphic design assistance from our team." },
-  { title: "Bulk orders welcome", text: "MOQ starts from 500 pieces per item (depends on product/specification)." },
-  { title: "Reliable turnaround", text: "Typical turnaround is around 3 days after design approval and confirmation." },
-  { title: "Serving South India", text: "Delivery across Hyderabad, Telangana, and Andhra Pradesh." },
-  { title: "Clear communication", text: "Quick quotations over WhatsApp/phone with practical print guidance." },
+  {
+    title: "Customised solutions",
+    text: "Sizes, materials, finishes, and quantities tailored to your requirement.",
+    icon: (
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </svg>
+    ),
+  },
+  {
+    title: "Design support",
+    text: "Share your own artwork or get graphic design assistance from our team.",
+    icon: (
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.5-3.5L9 20" />
+      </svg>
+    ),
+  },
+  {
+    title: "Clear pricing",
+    text: STATEMENTS.pricing,
+    icon: (
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 1v22" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      </svg>
+    ),
+  },
+  {
+    title: "Flexible order quantities",
+    text: STATEMENTS.moq,
+    icon: (
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
+      </svg>
+    ),
+  },
+  {
+    title: "Confirmed timelines",
+    text: STATEMENTS.turnaround,
+    icon: (
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+      </svg>
+    ),
+  },
+  {
+    title: `Serving ${SITE.serviceArea}`,
+    text: "Based in Hyderabad, we work with businesses, manufacturers and brands across Andhra Pradesh and Telangana.",
+    icon: (
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Home() {
@@ -17,25 +66,30 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
-            <p className="eyebrow">Printing & Packaging in Hyderabad</p>
-            <h1>Professional Printing &amp; Packaging Solutions for Growing Businesses.</h1>
+            <p className="eyebrow">Printing &amp; Graphic Designing in Hyderabad</p>
+            <h1>All types of Bulk Printing Solutions, for AP &amp; Telangana</h1>
             <p className="lead">
-              From premium product packaging to commercial printing, {SITE.name} delivers customised printing
-              solutions for businesses, manufacturers, and brands.
+              From custom product packaging to commercial printing, {SITE.name} delivers tailored printing solutions for
+              businesses, manufacturers, and brands across {SITE.serviceArea}.
             </p>
             <div className="row">
-              <Link className="btn" href="/request-a-quote">Request a Quote</Link>
-              <a className="btn o" href="#services">Explore Services</a>
-              <a className="btn g" href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp Us</a>
+              <a className="btn o" href="#services">Explore Our Services</a>
+              <a className="btn g" href={waLink()} target="_blank" rel="noopener noreferrer">WhatsApp Enquiry</a>
             </div>
             <div className="hero-points">
-              <span>MOQ: 500+ pieces</span>
-              <span>Typical turnaround: 3 days</span>
+              <span>Graphic designing &amp; printing</span>
+              <span>Custom specifications &amp; sizes</span>
               <span>Hyderabad • Telangana • Andhra Pradesh</span>
             </div>
           </div>
           <div className="hero-media card">
-            <img src="/products/offset-printing-machine.png" alt="Offset printing machine at Bhargavi Graphics" width="1200" height="900" />
+            <img
+              src="/products/offset-printing-machine.jpg"
+              alt="Offset printing machine at Bhargavi Graphics"
+              width="1200"
+              height="800"
+              fetchPriority="high"
+            />
           </div>
         </div>
       </section>
@@ -46,24 +100,17 @@ export default function Home() {
             <div>
               <p className="eyebrow">Our services</p>
               <h2>Printing Services for Every Business Need</h2>
-              <p className="muted">Choose a service to see details and request a quotation.</p>
+              <p className="muted">
+                {products.length} services grouped into six categories. Choose a service to see details and request a
+                quotation, or <Link href="/services">browse all services</Link>.
+              </p>
             </div>
+            <Link className="btn o btn-small" href="/services">All services</Link>
           </div>
-          <div className="grid services-grid">
-            {products.map((p) => (
-              <Link key={p.slug} href={`/${p.slug}`} className="card service-card">
-                <div className="media">
-                  <img src={p.image || `/products/${p.slug}-1.svg`} alt={`${p.name} sample`} loading="lazy" width="1200" height="900" />
-                </div>
-                <div className="card-body">
-                  <h3>{p.name}</h3>
-                  <p>{p.short}</p>
-                  <span className="link-arrow">Explore service &rarr;</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <p className="muted small" style={{marginTop:18}}>Don&#39;t see your item listed? Send your requirement and we&#39;ll confirm the best option.</p>
+          <ServiceGroups categoryLevel={3} serviceLevel={4} />
+          <p className="muted small" style={{ marginTop: 18 }}>
+            Don&#39;t see your item listed? Send your requirement and we&#39;ll confirm the best option.
+          </p>
         </div>
       </section>
 
@@ -78,6 +125,7 @@ export default function Home() {
           <div className="grid why-grid">
             {why.map((item) => (
               <div className="card feature" key={item.title}>
+                <span className="feature-icon">{item.icon}</span>
                 <h3>{item.title}</h3>
                 <p className="muted">{item.text}</p>
               </div>
@@ -87,7 +135,7 @@ export default function Home() {
       </section>
 
       <section className="sec" id="portfolio">
-        <div className="wrap split">
+        <div className="wrap narrow">
           <div>
             <p className="eyebrow">Portfolio</p>
             <h2>See Our Design &amp; Print Work</h2>
@@ -95,20 +143,17 @@ export default function Home() {
               We’ve worked on packaging, labels, cards, brochures, and brand print materials for different businesses.
               View a selection of our work in the portfolio.
             </p>
-            <div className="row">
-              <a className="btn o" href={SITE.portfolio} target="_blank" rel="noopener noreferrer">View Portfolio</a>
+            <div className="row" style={{ justifyContent: "center" }}>
+              <Link className="btn o" href="/portfolio">View Portfolio</Link>
               <Link className="btn" href="/request-a-quote">Request a Quote</Link>
             </div>
-          </div>
-          <div className="card note-card">
-            <h3>What you can expect</h3>
-            <ul className="checklist">
-              <li>Custom sizes and materials</li>
-              <li>Own design accepted (print-ready files)</li>
-              <li>Graphic design assistance available</li>
-              <li>Quotation based on specs and quantity</li>
-              <li>Payment: Bank Transfer / UPI</li>
-            </ul>
+            <div className="blog-tags" style={{ justifyContent: "center", marginTop: 16 }}>
+              <span className="tag">Packaging</span>
+              <span className="tag">Labels &amp; Stickers</span>
+              <span className="tag">Visiting Cards</span>
+              <span className="tag">Brochures</span>
+              <span className="tag">Flex &amp; Signage</span>
+            </div>
           </div>
         </div>
       </section>

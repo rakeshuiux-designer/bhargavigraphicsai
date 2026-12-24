@@ -101,3 +101,20 @@ Custom connectors are available on paid ChatGPT plans (Plus / Pro / Business / E
 npm run test:mcp     # stdio server via MCP SDK client
 npm run test:http    # /api/mcp + /api/quote + /admin against the production build
 ```
+
+## Public endpoint readiness
+
+What is already in place:
+
+- Stateless Streamable HTTP endpoint at `/api/mcp` (POST only; GET/DELETE return a JSON-RPC 405, OPTIONS handles CORS).
+- CORS allowed for connector clients, with a 60 requests/minute per-IP rate limit.
+- No secrets are exposed through tools; the service role key stays server-side.
+- Seven tools covering service discovery, recommendations, pricing guidance, FAQs, contact details and enquiry submission.
+- MCP server instructions tell the assistant to confirm details with the customer before submitting an enquiry.
+
+What still requires the account owner:
+
+1. A public Production deployment on `www.wedobulkprinting.in` (Vercel Deployment Protection currently blocks public access to Preview URLs).
+2. Production environment variables (Supabase URL/key; notification email if wanted).
+3. Registering the connector in ChatGPT (developer mode) and optionally submitting it to the app directory, which needs OpenAI account access and a reviewed listing.
+

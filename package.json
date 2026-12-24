@@ -10,9 +10,14 @@
     "typecheck": "tsc --noEmit",
     "build:mcp": "npm --prefix mcp-server run build",
     "test:enquiry": "tsx scripts/test-enquiry.ts",
+    "test:catalogue": "tsx scripts/test-catalogue.ts",
+    "test:pricing": "tsx scripts/test-pricing.ts",
+    "test:ops": "tsx scripts/test-ops.ts",
+    "test:ratecard": "tsx scripts/test-rate-card.ts",
     "test:mcp": "node scripts/test-mcp.mjs",
     "test:http": "node scripts/test-http.mjs",
-    "test": "npm run test:enquiry && npm run build:mcp && npm run test:mcp"
+    "check:ai": "node scripts/check-ai-readiness.mjs",
+    "test": "npm run test:enquiry && npm run test:catalogue && npm run test:pricing && npm run test:ops && npm run test:ratecard && npm run build:mcp && npm run test:mcp"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

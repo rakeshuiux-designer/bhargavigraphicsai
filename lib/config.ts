@@ -1,3 +1,14 @@
+/**
+ * Approved general statements (owner-confirmed).
+ * Do not replace these with universal MOQ or turnaround claims — actual values
+ * depend on the product and are confirmed in the quotation.
+ */
+export const STATEMENTS = {
+  moq: "Minimum order quantity varies depending on the product and specifications.",
+  turnaround: "Production and delivery timelines are confirmed in the quotation.",
+  pricing: "Pricing depends on quantity, material, GSM, size, printing and finishing requirements.",
+} as const;
+
 export const SITE = {
   name: "Bhargavi Graphics",
   legalName: "Bhargavi Graphics",
@@ -7,9 +18,10 @@ export const SITE = {
   phone: process.env.NEXT_PUBLIC_PHONE || "+919441230700",
   phoneDisplay: process.env.NEXT_PUBLIC_PHONE_DISPLAY || "+91 94412 30700",
   whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "919441230700").replace(/[^0-9]/g, ""),
-  email: process.env.NEXT_PUBLIC_EMAIL || "bhargavi.designprint@gmail.com",
+  email: process.env.NEXT_PUBLIC_EMAIL || "rakesh@wedobulkprinting.in",
   contactName: "Rakesh Aala",
   address: "Hyderabad, Telangana, India",
+  serviceArea: "Andhra Pradesh and Telangana",
   areaServed: ["Hyderabad", "Telangana", "Andhra Pradesh"],
   hours: "Mon-Sat: 10:00 AM - 8:00 PM",
   mapLink: "https://www.google.com/maps?q=17.359108,78.536449",

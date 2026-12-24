@@ -153,6 +153,8 @@ ECO_SYSTEM.md                 Ecosystem plan + as-built status
 
 ## Documentation
 
+- **Deployment & configuration guide (current Preview state, env vars, admin login, MCP, manual test checklist, production runbook, security review):** `docs/DEPLOYMENT_GUIDE.md`
+- **Next-phase development checklist (priorities, dependencies, risks, effort):** `docs/NEXT_PHASE_CHECKLIST.md`
 - **Supabase setup (secure, two options, verification SQL):** `docs/SUPABASE_SETUP.md`
 - **Deployment to a new Vercel project + domain cutover checklist:** `docs/DEPLOYMENT.md`
 - **ChatGPT / MCP connector setup + troubleshooting:** `docs/CHATGPT_MCP_SETUP.md`

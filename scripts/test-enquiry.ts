@@ -129,7 +129,8 @@ async function main() {
   });
 
   await test("valid MCP enquiry with file is stored with attribution and scored high", async () => {
-    const file = new File([new Uint8Array([1, 2, 3, 4])], "Design.PDF", { type: "application/pdf" });
+    const pdfBytes = Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n", "utf8");
+    const file = new File([pdfBytes], "Design.PDF", { type: "application/pdf" });
     const result = await processEnquiry(
       makeForm(
         baseFields({
@@ -156,6 +157,7 @@ async function main() {
     const upload = recorded.find((r) => r.url.startsWith("/storage/v1/object/quotes/"));
     assert.ok(upload, "expected a storage upload");
     assert.equal(upload.headers.authorization, "Bearer test-service-key");
+    assert.equal(upload.headers.apikey, "test-service-key");
 
     const row = lastRow as Record<string, unknown>;
     assert.ok(row);
@@ -197,12 +199,13 @@ async function main() {
     assert.equal((lastRow as Record<string, unknown>).channel, "direct");
   });
 
-  await test("file larger than 5 MB is rejected before upload", async () => {
-    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.pdf", { type: "application/pdf" });
+  await test("file larger than 4 MB is rejected before upload with 413", async () => {
+    const big = new File([new Uint8Array(4 * 1024 * 1024 + 1)], "big.pdf", { type: "application/pdf" });
     const result = await processEnquiry(makeForm(baseFields(), undefined, big));
     assert.equal(result.ok, false);
     if (!result.ok) {
-      assert.equal(result.status, 400);
+      assert.equal(result.status, 413);
+      assert.match(result.error, /4 MB/);
       assert.match(result.error, /too large/i);
     }
     assert.equal(recorded.length, 0);
@@ -217,6 +220,28 @@ async function main() {
       assert.match(result.error, /Unsupported file type/i);
     }
     assert.equal(recorded.length, 0);
+  });
+
+  await test("file with spoofed extension (bad signature) is rejected before upload", async () => {
+    const spoofed = new File([new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00])], "design.pdf", { type: "application/pdf" });
+    const result = await processEnquiry(makeForm(baseFields(), undefined, spoofed));
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.equal(result.status, 400);
+      assert.match(result.error, /does not appear to be a valid/i);
+    }
+    assert.equal(recorded.length, 0);
+  });
+
+  await test("valid PNG signature is accepted and uploaded", async () => {
+    const png = new File(
+      [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d])],
+      "artwork.png",
+      { type: "image/png" },
+    );
+    const result = await processEnquiry(makeForm(baseFields(), undefined, png));
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.match(String((lastRow as Record<string, unknown>).file_path), /\.png$/);
   });
 
   await test("database failure returns a friendly 500 and does not throw", async () => {

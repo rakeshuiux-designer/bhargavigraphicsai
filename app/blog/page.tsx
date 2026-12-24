@@ -1,54 +1,72 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { blogPosts } from "./data";
+import { formatDate } from "./format";
 import { SITE } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: `Printing Guides & Tips | ${SITE.name}`,
-  description: "Printing and packaging guides for businesses in Hyderabad. Learn about bulk printing, packaging, brochures, flex banners, and more.",
+  title: "Printing Guides & Tips",
+  description:
+    "Printing and packaging guides for businesses in Hyderabad, Andhra Pradesh and Telangana. Learn about bulk printing, packaging, brochures, flex banners, and more.",
   alternates: { canonical: "/blog" },
+  openGraph: {
+    title: `Printing Guides & Tips | ${SITE.name}`,
+    description: "Practical printing and packaging guides for businesses in Hyderabad, Andhra Pradesh and Telangana.",
+    url: `${SITE.url}/blog`,
+    images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: `${SITE.name} — printing guides` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Printing Guides & Tips | ${SITE.name}`,
+    description: "Practical printing and packaging guides for businesses in Hyderabad, Andhra Pradesh and Telangana.",
+    images: ["/og-default.jpg"],
+  },
 };
 
 export default function BlogPage() {
   return (
     <div className="sec">
       <div className="wrap">
+        <nav className="crumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Guides</span>
+        </nav>
         <div className="section-head">
           <div>
             <p className="eyebrow">Printing Guides</p>
-            <h2>Printing Tips &amp; Guides for Hyderabad Businesses</h2>
+            <h1 className="page-title">Printing Tips &amp; Guides for Hyderabad Businesses</h1>
             <p className="muted">
-              Practical advice on bulk printing, packaging design, materials, and turnaround times from Bhargavi Graphics.
+              Practical advice on bulk printing, packaging design, materials, and timelines from Bhargavi Graphics —
+              serving businesses across {SITE.serviceArea}.
             </p>
           </div>
         </div>
-        <div className="grid" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+        <div className="grid blog-grid">
           {blogPosts.map((post) => (
-            <a key={post.slug} href={`/blog/${post.slug}`} className="card" style={{ textDecoration: "none", color: "inherit" }}>
-              <div className="media" style={{ aspectRatio: "16/9", background: "#eef1f5" }}>
-                <img src={post.image} alt={post.title} loading="lazy" width="800" height="450" style={{ objectFit: "cover" }} />
+            <Link key={post.slug} href={`/blog/${post.slug}`} className="card blog-card">
+              <div className="media">
+                <img src={post.image} alt={post.title} loading="lazy" width="800" height="600" />
               </div>
-              <div className="card-body" style={{ padding: "18px 18px 20px" }}>
-                <span className="muted small" style={{ display: "block", marginBottom: 8 }}>{post.date}</span>
-                <h3 style={{ margin: "0 0 8px" }}>{post.title}</h3>
-                <p style={{ color: "#5b6472", margin: "0 0 10px", fontSize: "14px" }}>{post.summary}</p>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <div className="card-body">
+                <span className="muted small blog-date">{formatDate(post.date)}</span>
+                <h2 className="blog-card-title">{post.title}</h2>
+                <p className="blog-summary">{post.summary}</p>
+                <div className="blog-tags">
                   {post.tags.map((tag) => (
-                    <span key={tag} style={{ fontSize: "12px", padding: "4px 8px", background: "#fff8ef", color: "#d97706", borderRadius: 6, border: "1px solid #f6d9b3" }}>
+                    <span key={tag} className="tag">
                       {tag}
                     </span>
                   ))}
                 </div>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
-        <p className="muted small" style={{ marginTop: 24, textAlign: "center" }}>
+        <p className="muted small blog-cta">
           Need help with a printing project?{" "}
-          <a href="/request-a-quote" style={{ color: "#f28c1b", fontWeight: 700 }}>
-            Request a quotation
-          </a>
-          .
+          <Link href="/request-a-quote">Request a quotation</Link> or{" "}
+          <Link href="/services">browse our printing services</Link>.
         </p>
       </div>
     </div>

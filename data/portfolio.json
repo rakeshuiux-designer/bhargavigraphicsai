@@ -1,0 +1,572 @@
+﻿[
+    {
+        "src":  "/portfolio/ads/ads-01.jpg",
+        "category":  "ads",
+        "width":  2577,
+        "height":  1587
+    },
+    {
+        "src":  "/portfolio/ads/ads-02.jpg",
+        "category":  "ads",
+        "width":  1984,
+        "height":  1595
+    },
+    {
+        "src":  "/portfolio/ads/ads-03.jpg",
+        "category":  "ads",
+        "width":  1501,
+        "height":  801
+    },
+    {
+        "src":  "/portfolio/ads/ads-04.jpg",
+        "category":  "ads",
+        "width":  1014,
+        "height":  676
+    },
+    {
+        "src":  "/portfolio/ads/ads-05.jpg",
+        "category":  "ads",
+        "width":  714,
+        "height":  782
+    },
+    {
+        "src":  "/portfolio/ads/ads-06.jpg",
+        "category":  "ads",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/ads/ads-07.jpg",
+        "category":  "ads",
+        "width":  1528,
+        "height":  1920
+    },
+    {
+        "src":  "/portfolio/ads/ads-08.jpg",
+        "category":  "ads",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/ads/ads-09.jpg",
+        "category":  "ads",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/ads/ads-10.jpg",
+        "category":  "ads",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/ads/ads-11.jpg",
+        "category":  "ads",
+        "width":  2204,
+        "height":  2343
+    },
+    {
+        "src":  "/portfolio/ads/ads-12.jpg",
+        "category":  "ads",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/ads/ads-13.jpg",
+        "category":  "ads",
+        "width":  1023,
+        "height":  1012
+    },
+    {
+        "src":  "/portfolio/branding/branding-01.jpg",
+        "category":  "branding",
+        "width":  893,
+        "height":  600
+    },
+    {
+        "src":  "/portfolio/branding/branding-02.jpg",
+        "category":  "branding",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/branding/branding-03.jpg",
+        "category":  "branding",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/branding/branding-04.jpg",
+        "category":  "branding",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/branding/branding-05.jpg",
+        "category":  "branding",
+        "width":  894,
+        "height":  405
+    },
+    {
+        "src":  "/portfolio/branding/branding-06.jpg",
+        "category":  "branding",
+        "width":  1600,
+        "height":  1200
+    },
+    {
+        "src":  "/portfolio/branding/branding-07.jpg",
+        "category":  "branding",
+        "width":  733,
+        "height":  865
+    },
+    {
+        "src":  "/portfolio/branding/branding-08.jpg",
+        "category":  "branding",
+        "width":  1000,
+        "height":  1000
+    },
+    {
+        "src":  "/portfolio/branding/branding-09.jpg",
+        "category":  "branding",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/branding/branding-10.jpg",
+        "category":  "branding",
+        "width":  1000,
+        "height":  700
+    },
+    {
+        "src":  "/portfolio/branding/branding-11.jpg",
+        "category":  "branding",
+        "width":  500,
+        "height":  500
+    },
+    {
+        "src":  "/portfolio/branding/branding-12.jpg",
+        "category":  "branding",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-01.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-02.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-03.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-04.jpg",
+        "category":  "brochure",
+        "width":  1403,
+        "height":  992
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-05.jpg",
+        "category":  "brochure",
+        "width":  1530,
+        "height":  990
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-06.jpg",
+        "category":  "brochure",
+        "width":  825,
+        "height":  1275
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-07.jpg",
+        "category":  "brochure",
+        "width":  826,
+        "height":  1277
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-08.jpg",
+        "category":  "brochure",
+        "width":  825,
+        "height":  1275
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-09.jpg",
+        "category":  "brochure",
+        "width":  825,
+        "height":  1275
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-10.jpg",
+        "category":  "brochure",
+        "width":  1050,
+        "height":  420
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-11.jpg",
+        "category":  "brochure",
+        "width":  1530,
+        "height":  855
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-12.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-13.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-14.jpg",
+        "category":  "brochure",
+        "width":  983,
+        "height":  1379
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-15.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-16.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-17.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-18.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-19.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-20.jpg",
+        "category":  "brochure",
+        "width":  2160,
+        "height":  1035
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-21.jpg",
+        "category":  "brochure",
+        "width":  825,
+        "height":  1275
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-22.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-23.jpg",
+        "category":  "brochure",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-24.jpg",
+        "category":  "brochure",
+        "width":  1050,
+        "height":  1680
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-25.jpg",
+        "category":  "brochure",
+        "width":  1588,
+        "height":  993
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-26.jpg",
+        "category":  "brochure",
+        "width":  1155,
+        "height":  1785
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-27.jpg",
+        "category":  "brochure",
+        "width":  2042,
+        "height":  2642
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-28.jpg",
+        "category":  "brochure",
+        "width":  1530,
+        "height":  1980
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-29.jpg",
+        "category":  "brochure",
+        "width":  1155,
+        "height":  1785
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-30.jpg",
+        "category":  "brochure",
+        "width":  1005,
+        "height":  1887
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-31.jpg",
+        "category":  "brochure",
+        "width":  992,
+        "height":  1532
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-32.jpg",
+        "category":  "brochure",
+        "width":  2040,
+        "height":  1320
+    },
+    {
+        "src":  "/portfolio/brochure/brochure-33.jpg",
+        "category":  "brochure",
+        "width":  2040,
+        "height":  1320
+    },
+    {
+        "src":  "/portfolio/logo/logo-01.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-02.jpg",
+        "category":  "logo",
+        "width":  1754,
+        "height":  1240
+    },
+    {
+        "src":  "/portfolio/logo/logo-03.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-04.jpg",
+        "category":  "logo",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/logo/logo-05.jpg",
+        "category":  "logo",
+        "width":  1346,
+        "height":  693
+    },
+    {
+        "src":  "/portfolio/logo/logo-06.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-07.jpg",
+        "category":  "logo",
+        "width":  2481,
+        "height":  1958
+    },
+    {
+        "src":  "/portfolio/logo/logo-08.jpg",
+        "category":  "logo",
+        "width":  390,
+        "height":  204
+    },
+    {
+        "src":  "/portfolio/logo/logo-09.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-10.jpg",
+        "category":  "logo",
+        "width":  707,
+        "height":  359
+    },
+    {
+        "src":  "/portfolio/logo/logo-11.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-12.jpg",
+        "category":  "logo",
+        "width":  1754,
+        "height":  1240
+    },
+    {
+        "src":  "/portfolio/logo/logo-13.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-14.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-15.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-16.jpg",
+        "category":  "logo",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/logo/logo-17.jpg",
+        "category":  "logo",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/logo/logo-18.jpg",
+        "category":  "logo",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/logo/logo-19.jpg",
+        "category":  "logo",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/logo/logo-20.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-21.jpg",
+        "category":  "logo",
+        "width":  1712,
+        "height":  821
+    },
+    {
+        "src":  "/portfolio/logo/logo-22.jpg",
+        "category":  "logo",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/logo/logo-23.jpg",
+        "category":  "logo",
+        "width":  1346,
+        "height":  827
+    },
+    {
+        "src":  "/portfolio/logo/logo-24.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-25.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-26.jpg",
+        "category":  "logo",
+        "width":  1816,
+        "height":  845
+    },
+    {
+        "src":  "/portfolio/logo/logo-27.jpg",
+        "category":  "logo",
+        "width":  2361,
+        "height":  1258
+    },
+    {
+        "src":  "/portfolio/logo/logo-28.jpg",
+        "category":  "logo",
+        "width":  1712,
+        "height":  821
+    },
+    {
+        "src":  "/portfolio/logo/logo-29.jpg",
+        "category":  "logo",
+        "width":  1921,
+        "height":  1281
+    },
+    {
+        "src":  "/portfolio/package/package-01.jpg",
+        "category":  "package",
+        "width":  1488,
+        "height":  530
+    },
+    {
+        "src":  "/portfolio/package/package-02.jpg",
+        "category":  "package",
+        "width":  1181,
+        "height":  1181
+    },
+    {
+        "src":  "/portfolio/package/package-03.jpg",
+        "category":  "package",
+        "width":  2481,
+        "height":  721
+    },
+    {
+        "src":  "/portfolio/package/package-04.jpg",
+        "category":  "package",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/package/package-05.jpg",
+        "category":  "package",
+        "width":  1002,
+        "height":  1175
+    },
+    {
+        "src":  "/portfolio/package/package-06.jpg",
+        "category":  "package",
+        "width":  1,
+        "height":  1
+    },
+    {
+        "src":  "/portfolio/package/package-07.jpg",
+        "category":  "package",
+        "width":  1441,
+        "height":  1441
+    },
+    {
+        "src":  "/portfolio/package/package-08.jpg",
+        "category":  "package",
+        "width":  1181,
+        "height":  1181
+    }
+]

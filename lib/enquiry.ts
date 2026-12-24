@@ -11,14 +11,15 @@
  *  - The honeypot field `website` silently accepts bots without storing anything.
  */
 
+import { normaliseChannel } from "./attribution";
+import { validateUpload } from "./upload";
+
 export type EnquirySuccess = { ok: true; lead_quality: string };
 export type EnquiryFailure = { ok: false; error: string; status: number };
 export type EnquiryResult = EnquirySuccess | EnquiryFailure;
 
 const MAX_FIELD = 2000;
 const MAX_PRODUCTS = 20;
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_EXTENSIONS = ["pdf", "jpg", "jpeg", "png", "ai", "cdr"];
 
 function fail(error: string, status = 400): EnquiryFailure {
   return { ok: false, error, status };
@@ -30,12 +31,6 @@ export function normalizeMobile(raw: string): string {
   if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
   if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
   return digits;
-}
-
-function normalizeChannel(raw: string): string {
-  const value = raw.toLowerCase().trim();
-  if (!value) return "direct";
-  return /^[a-z0-9_-]{1,32}$/.test(value) ? value : "direct";
 }
 
 export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
@@ -81,7 +76,7 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
   const utmContent = g("utm_content").slice(0, 200);
   const referrer = g("referrer").slice(0, 500);
   const landingPage = g("landing_page").slice(0, 500);
-  const channel = normalizeChannel(g("channel"));
+  const channel = normaliseChannel(g("channel"));
 
   // --- Lead quality scoring (prioritises bulk-printing enquiries) ---
   const file = fd.get("file");
@@ -100,13 +95,17 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
   // --- Optional file upload to Supabase Storage (private bucket `quotes`) ---
   let filePath = "";
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_FILE_BYTES) return fail("File too large (max 5 MB).");
-    const ext = (file.name.split(".").pop() || "").toLowerCase();
-    if (!ALLOWED_EXTENSIONS.includes(ext)) return fail("Unsupported file type.");
+    const check = await validateUpload(file);
+    if (!check.ok) return fail(check.error, check.status);
+    const ext = check.ext;
     const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
     const upload = await fetch(`${SU}/storage/v1/object/quotes/${path}`, {
       method: "POST",
       headers: {
+        // Supabase's newer `sb_secret_...` keys are opaque (not JWTs): the
+        // gateway resolves them from `apikey`, so send both headers like the
+        // official client does. Legacy `service_role` JWTs keep working too.
+        apikey: SK,
         Authorization: `Bearer ${SK}`,
         "Content-Type": file.type || "application/octet-stream",
       },
@@ -167,7 +166,7 @@ export async function processEnquiry(fd: FormData): Promise<EnquiryResult> {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Website <onboarding@resend.dev>",
+        from: process.env.RESEND_FROM_EMAIL || "Website <onboarding@resend.dev>",
         to: process.env.NOTIFY_EMAIL,
         reply_to: row.email,
         subject: `New quote request: ${row.products} (${leadQuality} lead)`,

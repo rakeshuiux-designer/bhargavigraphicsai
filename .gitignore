@@ -36,3 +36,7 @@ Thumbs.db
 # Supabase local temp
 supabase/.temp/
 supabase/.branches/
+
+# Any other local env files (keep the tracked template)
+.env*
+!.env.example

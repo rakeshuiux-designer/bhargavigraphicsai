@@ -12,8 +12,17 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { products, findProduct, recommendServices, faqs } from "@/lib/products";
-import { SITE, waLink } from "@/lib/config";
+import {
+  products,
+  findProduct,
+  recommendServices,
+  faqs,
+  categories,
+  categoryName,
+  serviceMoq,
+  serviceTurnaround,
+} from "@/lib/products";
+import { SITE, STATEMENTS, waLink } from "@/lib/config";
 import { processEnquiry } from "@/lib/enquiry";
 
 const ListServicesInput = z.object({});
@@ -58,10 +67,12 @@ function serviceSummary(slug: string) {
   return {
     slug: p.slug,
     name: p.name,
+    category: p.category,
+    categoryName: categoryName(p.category),
     short: p.short,
     bestFor: p.bestFor,
-    moq: p.moq,
-    turnaround: p.turnaround,
+    moq: serviceMoq(p),
+    turnaround: serviceTurnaround(p),
     url: `${SITE.url}/${p.slug}`,
   };
 }
@@ -77,19 +88,11 @@ export function registerBhargaviTools(server: McpServer): McpServer {
     {
       title: "List Services",
       description:
-        "List all printing and packaging services offered by Bhargavi Graphics, including minimum order quantity and typical turnaround.",
+        "List all 18 printing and packaging services offered by Bhargavi Graphics, grouped into six categories. MOQ, pricing and timelines are confirmed per quotation.",
       inputSchema: ListServicesInput.shape,
     },
     async () => {
-      const list = products.map((p) => ({
-        slug: p.slug,
-        name: p.name,
-        short: p.short,
-        bestFor: p.bestFor,
-        moq: p.moq,
-        turnaround: p.turnaround,
-        url: `${SITE.url}/${p.slug}`,
-      }));
+      const list = products.map((p) => serviceSummary(p.slug)).filter(Boolean);
       return {
         content: [
           {
@@ -98,9 +101,17 @@ export function registerBhargaviTools(server: McpServer): McpServer {
               {
                 business: SITE.name,
                 location: SITE.address,
+                serviceArea: SITE.serviceArea,
+                categories: categories.map((c) => ({
+                  slug: c.slug,
+                  name: c.name,
+                  short: c.short,
+                  url: `${SITE.url}/services/${c.slug}`,
+                })),
                 services: list,
                 count: list.length,
-                note: "Minimum order quantity is 500+ pieces per item. Typical turnaround is around 3 days after design approval. Quotations are custom, based on specs.",
+                statements: STATEMENTS,
+                note: "Minimum order quantity, pricing, production and delivery timelines vary by product and specification and are confirmed in the quotation. Never invent prices or timelines.",
               },
               null,
               2,
@@ -116,7 +127,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
     {
       title: "Get Service Details",
       description:
-        "Get detailed information about one printing service by its slug, including uses, MOQ, turnaround, page URL and a WhatsApp link.",
+        "Get detailed information about one printing service by its slug, including category, uses, approved MOQ/timeline guidance, page URL and a WhatsApp link.",
       inputSchema: GetServiceDetailsInput.shape,
     },
     async ({ slug }) => {
@@ -139,6 +150,11 @@ export function registerBhargaviTools(server: McpServer): McpServer {
             text: JSON.stringify(
               {
                 ...p,
+                categoryName: categoryName(p.category),
+                categoryUrl: `${SITE.url}/services/${p.category}`,
+                moq: serviceMoq(p),
+                turnaround: serviceTurnaround(p),
+                pricing: STATEMENTS.pricing,
                 url: `${SITE.url}/${p.slug}`,
                 whatsapp: waLink(p.name),
               },
@@ -173,6 +189,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
                 whatsapp: waLink(),
                 email: SITE.email,
                 address: SITE.address,
+                serviceArea: SITE.serviceArea,
                 areaServed: SITE.areaServed,
                 hours: SITE.hours,
                 website: SITE.url,
@@ -193,7 +210,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
     {
       title: "Get Pricing Guide",
       description:
-        "Get MOQ, turnaround time, payment terms, delivery area and pricing guidance. Does not return fixed prices because every job is quoted on specification.",
+        "Get approved MOQ, timeline, pricing factors, payment terms, service area and design support guidance. Does not return fixed prices because every job is quoted on specification.",
       inputSchema: GetPricingGuideInput.shape,
     },
     async () => {
@@ -203,13 +220,14 @@ export function registerBhargaviTools(server: McpServer): McpServer {
             type: "text" as const,
             text: JSON.stringify(
               {
-                minimumOrderQuantity: "500+ pieces per item (may vary by product/specification)",
-                typicalTurnaround: "Around 3 days after design approval and order confirmation",
+                minimumOrderQuantity: STATEMENTS.moq,
+                productionAndDeliveryTimelines: STATEMENTS.turnaround,
+                pricing: STATEMENTS.pricing,
                 paymentMethods: ["Bank Transfer", "UPI"],
                 designSupport: "Share your own artwork or request graphic design assistance",
-                delivery: "Hyderabad, Telangana, and Andhra Pradesh",
+                serviceArea: SITE.serviceArea,
                 customSizes: "Custom sizes and specifications available",
-                note: "Quotations are based on product, quantity, size, material, colour, and finishing. Submit an enquiry or message on WhatsApp for a custom quote.",
+                note: "Quotations are prepared for each requirement. Submit an enquiry or message on WhatsApp for a custom quote.",
               },
               null,
               2,
@@ -265,7 +283,9 @@ export function registerBhargaviTools(server: McpServer): McpServer {
                 recommendedServices: recommended,
                 count: recommended.length,
                 nextStep:
-                  "Ask the customer for quantity, size, material, finishing and delivery location, then call submit_enquiry.",
+                  recommended.length > 0
+                    ? "Ask the customer for quantity, size, material, finishing and delivery location, then call submit_enquiry."
+                    : "No exact match was found for that description. Call list_services to review all 18 services, or use submit_enquiry with 'Other (details in notes)'.",
               },
               null,
               2,
@@ -360,10 +380,13 @@ export function registerBhargaviTools(server: McpServer): McpServer {
             products.map((p) => ({
               slug: p.slug,
               name: p.name,
+              category: p.category,
+              categoryName: categoryName(p.category),
               short: p.short,
               uses: p.uses,
-              moq: p.moq,
-              turnaround: p.turnaround,
+              moq: serviceMoq(p),
+              turnaround: serviceTurnaround(p),
+              pricing: STATEMENTS.pricing,
               bestFor: p.bestFor,
               url: `${SITE.url}/${p.slug}`,
             })),
@@ -397,6 +420,7 @@ export function registerBhargaviTools(server: McpServer): McpServer {
               whatsapp: waLink(),
               email: SITE.email,
               address: SITE.address,
+              serviceArea: SITE.serviceArea,
               areaServed: SITE.areaServed,
               hours: SITE.hours,
               website: SITE.url,
@@ -424,10 +448,11 @@ export function registerBhargaviTools(server: McpServer): McpServer {
           mimeType: "application/json",
           text: JSON.stringify(
             {
-              minimumOrderQuantity: "500+ pieces per item",
-              typicalTurnaround: "Around 3 days after design approval & confirmation",
+              minimumOrderQuantity: STATEMENTS.moq,
+              productionAndDeliveryTimelines: STATEMENTS.turnaround,
+              pricing: STATEMENTS.pricing,
               paymentMethods: ["Bank Transfer", "UPI"],
-              delivery: "Hyderabad, Telangana, Andhra Pradesh",
+              serviceArea: SITE.serviceArea,
               designSupport: "Own artwork accepted; design assistance available",
             },
             null,
@@ -444,12 +469,14 @@ export function registerBhargaviTools(server: McpServer): McpServer {
 /** Create a fresh, fully-registered MCP server. */
 export function createMcpServer(): McpServer {
   const server = new McpServer(
-    { name: "bhargavi-graphics", version: "1.1.0" },
+    { name: "bhargavi-graphics", version: "1.2.0" },
     {
       instructions:
-        "Bhargavi Graphics is a printing and packaging business in Hyderabad, India, serving Telangana and Andhra Pradesh. " +
-        "Use list_services or get_service_recommendations to find suitable services, get_service_details for specifications, " +
-        "and get_pricing_guide for MOQ/turnaround. Prices are quoted per job, so never invent prices. " +
+        "Bhargavi Graphics is a printing and packaging business in Hyderabad, India, serving Andhra Pradesh and Telangana. " +
+        "Use list_services or get_service_recommendations to find suitable services, get_service_details for service information, " +
+        "and get_pricing_guide for the approved MOQ, pricing and timeline guidance. " +
+        "Minimum order quantity varies depending on the product and specifications. Production and delivery timelines are confirmed in the quotation. " +
+        "Pricing depends on quantity, material, GSM, size, printing and finishing requirements. Never invent prices, MOQs or timelines. " +
         "When the customer wants a quote, collect name, mobile, email, product(s), quantity and delivery location, " +
         "confirm the details with them, then call submit_enquiry.",
     },

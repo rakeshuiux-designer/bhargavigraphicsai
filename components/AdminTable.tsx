@@ -1,10 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import DeleteButton from "@/components/DeleteButton";
 import type { Enquiry } from "@/lib/types";
 
 const STATUSES = ["new", "contacted", "quoted", "converted", "lost"];
 const QUALITIES = ["high", "medium", "low"];
+const STAGES = [
+  "new",
+  "artwork_pending",
+  "artwork_approved",
+  "in_production",
+  "ready",
+  "dispatched",
+  "delivered",
+  "cancelled",
+];
 
 function qualityStyle(quality: string) {
   if (quality === "high") return { background: "#e7f6ec", color: "#1f6a45" };
@@ -66,6 +78,7 @@ export default function AdminTable({ enquiries }: { enquiries: Enquiry[] }) {
         body: JSON.stringify({
           id: row.id,
           conversion_status: row.conversion_status,
+          status: row.status,
           revenue_value: row.revenue_value,
         }),
       });
@@ -170,14 +183,16 @@ export default function AdminTable({ enquiries }: { enquiries: Enquiry[] }) {
               <th style={thStyle}>Channel</th>
               <th style={thStyle}>Quality</th>
               <th style={thStyle}>Status</th>
+              <th style={thStyle}>Stage</th>
               <th style={thStyle}>Revenue (₹)</th>
+              <th style={thStyle}>Quote</th>
               <th style={thStyle} />
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={10} style={{ padding: 24, textAlign: "center", color: "#5b6472" }}>
+                <td colSpan={12} style={{ padding: 24, textAlign: "center", color: "#5b6472" }}>
                   No enquiries match the current filters.
                 </td>
               </tr>
@@ -244,6 +259,20 @@ export default function AdminTable({ enquiries }: { enquiries: Enquiry[] }) {
                     </select>
                   </td>
                   <td style={{ padding: 8 }}>
+                    <select
+                      value={row.status}
+                      onChange={(e) => patchRow(row.id, { status: e.target.value })}
+                      style={{ padding: "4px 8px", borderRadius: 6, border: "1px solid #cfd6df", fontSize: 12 }}
+                      aria-label={`Production stage for ${row.name}`}
+                    >
+                      {STAGES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td style={{ padding: 8 }}>
                     <input
                       type="number"
                       min={0}
@@ -256,6 +285,17 @@ export default function AdminTable({ enquiries }: { enquiries: Enquiry[] }) {
                       }
                       style={{ width: 100, padding: "4px 8px", borderRadius: 6, border: "1px solid #cfd6df", fontSize: 12 }}
                       aria-label={`Revenue for ${row.name}`}
+                    />
+                  </td>
+                  <td style={{ padding: 8 }}>
+                    <Link className="btn btn-small o" href={`/admin/quotations?enquiry=${row.id}`} style={{ whiteSpace: "nowrap" }}>
+                      Quote
+                    </Link>{" "}
+                    <DeleteButton
+                      endpoint="/api/admin/enquiries"
+                      id={row.id}
+                      confirmText={`Delete enquiry #${row.id} from ${row.name}? This cannot be undone.`}
+                      onDeleted={() => setRows((prev) => prev.filter((r) => r.id !== row.id))}
                     />
                   </td>
                   <td style={{ padding: 8 }}>

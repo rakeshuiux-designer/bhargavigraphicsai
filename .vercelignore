@@ -1,0 +1,18 @@
+# Files uploaded by `vercel deploy` (CLI preview deployments).
+# Git-based deployments use .gitignore; this is for local CLI uploads.
+.git
+.vercel
+.env
+.env.*
+node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+# Original pre-optimisation artwork backups (kept only in the working copy)
+assets
+# Standalone stdio MCP server (built/run locally; not part of the Next.js app)
+mcp-server
+# Internal documentation and database scripts (not needed at runtime)
+docs
+supabase
